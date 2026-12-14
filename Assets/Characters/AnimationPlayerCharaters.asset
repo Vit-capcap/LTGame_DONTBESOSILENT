@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369a0ff93222467098352091421b899d, type: 3}
+  m_Name: AnimationPlayerCharaters
+  m_EditorClassIdentifier: 
+  characterCatalog: {fileID: 11400000, guid: 8e1851767eb54142a9ba66082aff21ef, type: 2}
+  characters:
+  - characterId: 001
+    idle: {fileID: -5252816984213320552, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    walk: {fileID: -3419257869308726280, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    run: {fileID: 6200578666267062213, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    backward: {fileID: -8544749056941858441, guid: ec439af5987bffa4195f150e743b417a, type: 3}
+    jumpStart: {fileID: -9070578397753738753, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    jump: {fileID: -1310281204830426575, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    jumpLand: {fileID: -1183927508941911679, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    crouch: {fileID: -6539506098491636239, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    crouchWalk: {fileID: -4063979545114616559, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    sit: {fileID: 7033763884837577785, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    prone: {fileID: -888367364974302585, guid: ec439af5987bffa4195f150e743b417a, type: 3}
+    crawl: {fileID: -2379278871762853153, guid: ec439af5987bffa4195f150e743b417a, type: 3}
+    pickUp: {fileID: 7431391399005418216, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    hold: {fileID: -1010506131498262498, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    drop: {fileID: 2729032188957131136, guid: ec439af5987bffa4195f150e743b417a, type: 3}
+    throw: {fileID: 7245587569413745938, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    flashlight: {fileID: 3160647987476884999, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    phone: {fileID: -4381620373549601090, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    interact: {fileID: -349975395758485852, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    hurt: {fileID: 801164507884311674, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    down: {fileID: 7478109899789210033, guid: ec439af5987bffa4195f150e743b417a, type: 3}
+    assist: {fileID: -5138850236436283927, guid: ec439af5987bffa4195f150e743b417a, type: 3}
+    getUp: {fileID: -3960299167662296387, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    death: {fileID: -6758483313513240000, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+  - characterId: 002
+    idle: {fileID: -5252816984213320552, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    walk: {fileID: -3419257869308726280, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    run: {fileID: 6200578666267062213, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    backward: {fileID: -8544749056941858441, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    jumpStart: {fileID: -1059608797964414759, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    jump: {fileID: -1310281204830426575, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    jumpLand: {fileID: -1923850105384235440, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    crouch: {fileID: 5337815752489611872, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    crouchWalk: {fileID: -6211235324664624368, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    sit: {fileID: 7033763884837577785, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    prone: {fileID: -888367364974302585, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    crawl: {fileID: -2379278871762853153, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    pickUp: {fileID: 7431391399005418216, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    hold: {fileID: -1010506131498262498, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    drop: {fileID: 2729032188957131136, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    throw: {fileID: 9060426234451121931, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    flashlight: {fileID: 3160647987476884999, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    phone: {fileID: -4381620373549601090, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    interact: {fileID: -349975395758485852, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    hurt: {fileID: 801164507884311674, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    down: {fileID: 7478109899789210033, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    assist: {fileID: -5138850236436283927, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    getUp: {fileID: 943394995168740427, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    death: {fileID: 5866576275671282845, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+  - characterId: 003
+    idle: {fileID: -5252816984213320552, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    walk: {fileID: -3419257869308726280, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    run: {fileID: 6200578666267062213, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    backward: {fileID: -8544749056941858441, guid: 6375a6350c71f464fb92b63e6d63f616, type: 3}
+    jumpStart: {fileID: -9070578397753738753, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    jump: {fileID: -1310281204830426575, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    jumpLand: {fileID: -1183927508941911679, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    crouch: {fileID: -6539506098491636239, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    crouchWalk: {fileID: -4063979545114616559, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    sit: {fileID: 7033763884837577785, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    prone: {fileID: -888367364974302585, guid: 6375a6350c71f464fb92b63e6d63f616, type: 3}
+    crawl: {fileID: -2379278871762853153, guid: 6375a6350c71f464fb92b63e6d63f616, type: 3}
+    pickUp: {fileID: 7431391399005418216, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    hold: {fileID: -1010506131498262498, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    drop: {fileID: 2729032188957131136, guid: 6375a6350c71f464fb92b63e6d63f616, type: 3}
+    throw: {fileID: 7245587569413745938, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    flashlight: {fileID: 3160647987476884999, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    phone: {fileID: -4381620373549601090, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    interact: {fileID: -349975395758485852, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    hurt: {fileID: 801164507884311674, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    down: {fileID: 7478109899789210033, guid: 6375a6350c71f464fb92b63e6d63f616, type: 3}
+    assist: {fileID: -5138850236436283927, guid: 6375a6350c71f464fb92b63e6d63f616, type: 3}
+    getUp: {fileID: -3960299167662296387, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    death: {fileID: -6758483313513240000, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+  - characterId: 004
+    idle: {fileID: -5252816984213320552, guid: f1034c80835146847941eed42d50e908, type: 3}
+    walk: {fileID: -3419257869308726280, guid: f1034c80835146847941eed42d50e908, type: 3}
+    run: {fileID: 6200578666267062213, guid: f1034c80835146847941eed42d50e908, type: 3}
+    backward: {fileID: -8544749056941858441, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    jumpStart: {fileID: -1059608797964414759, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    jump: {fileID: 5072074966503832887, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    jumpLand: {fileID: -1923850105384235440, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    crouch: {fileID: 5337815752489611872, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    crouchWalk: {fileID: -6211235324664624368, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    sit: {fileID: 7033763884837577785, guid: f1034c80835146847941eed42d50e908, type: 3}
+    prone: {fileID: -888367364974302585, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    crawl: {fileID: -2379278871762853153, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    pickUp: {fileID: -2354938853945360916, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    hold: {fileID: -1010506131498262498, guid: f1034c80835146847941eed42d50e908, type: 3}
+    drop: {fileID: 2729032188957131136, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    throw: {fileID: 9060426234451121931, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    flashlight: {fileID: 3160647987476884999, guid: f1034c80835146847941eed42d50e908, type: 3}
+    phone: {fileID: -4381620373549601090, guid: f1034c80835146847941eed42d50e908, type: 3}
+    interact: {fileID: -349975395758485852, guid: f1034c80835146847941eed42d50e908, type: 3}
+    hurt: {fileID: 801164507884311674, guid: f1034c80835146847941eed42d50e908, type: 3}
+    down: {fileID: 7478109899789210033, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    assist: {fileID: -5138850236436283927, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    getUp: {fileID: 943394995168740427, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    death: {fileID: 5866576275671282845, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}

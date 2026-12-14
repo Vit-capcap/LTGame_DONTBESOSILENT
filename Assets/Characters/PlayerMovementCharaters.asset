@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c624b7fcbdd576d97f19b7a286a9a9e, type: 3}
+  m_Name: PlayerMovementCharaters
+  m_EditorClassIdentifier: 
+  walkSpeed: 3
+  runSpeed: 7
+  backwardSpeed: 2
+  crouchSpeed: 1.5
+  crawlSpeed: 1
+  waterMultiplier: 0.65
+  jumpHeight: 1.6
+  gravity: 19.6
+  litDistance: 100
+  darkDistance: 25
+  flashlightDistance: 150
+  litFadeStart: 90
+  litFadeEnd: 125
+  darkFadeStart: 20
+  darkFadeEnd: 50
+  flashlightFadeStart: 140
+  flashlightFadeEnd: 175

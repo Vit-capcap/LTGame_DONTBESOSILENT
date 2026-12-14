@@ -1,0 +1,914 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dd1f40e4efe52efbe42021c2ace0a40, type: 3}
+  m_Name: LoddyCharaters
+  m_EditorClassIdentifier: Assembly-CSharp::PressurePump.Rooms.RoundContent
+  lobbyUi:
+    font: {fileID: 0}
+    panelOpacity: 0.95
+    title:
+      serializedVersion: 2
+      x: 24
+      y: 24
+      width: 1552
+      height: 94
+    menu:
+      serializedVersion: 2
+      x: 24
+      y: 137
+      width: 296
+      height: 571
+    seats:
+      serializedVersion: 2
+      x: 334
+      y: 579
+      width: 868
+      height: 129
+    footer:
+      serializedVersion: 2
+      x: 24
+      y: 726
+      width: 1552
+      height: 150
+    chat:
+      serializedVersion: 2
+      x: 1216
+      y: 137
+      width: 360
+      height: 571
+    search:
+      serializedVersion: 2
+      x: 1216
+      y: 137
+      width: 360
+      height: 571
+    rules:
+      serializedVersion: 2
+      x: 1216
+      y: 137
+      width: 360
+      height: 571
+    equipment:
+      serializedVersion: 2
+      x: 1216
+      y: 137
+      width: 360
+      height: 571
+  playerPrefab: {fileID: 0}
+  avatarPrefab: {fileID: 0}
+  map001PlayerPrefab: {fileID: 0}
+  map001CharacterCatalog: {fileID: 11400000, guid: 8e1851767eb54142a9ba66082aff21ef, type: 2}
+  map001Animations:
+  - outfitId: 001
+    clips:
+    - id: water
+      clip: {fileID: -9135982268364412651, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: jump_start
+      clip: {fileID: -9070578397753738753, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: leap_land
+      clip: {fileID: -8832932099061964499, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: leap_air
+      clip: {fileID: -8764304594453716986, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: hit_head
+      clip: {fileID: -8302607042845686039, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: carry
+      clip: {fileID: -7793954340717558696, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: knockback
+      clip: {fileID: -7581460501680462783, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit_drink
+      clip: {fileID: -7484290628097009797, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_combo
+      clip: {fileID: -7271763966999705655, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: roll
+      clip: {fileID: -7254038708117199699, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: yes
+      clip: {fileID: -6864363336740891825, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: death
+      clip: {fileID: -6758483313513240000, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: wave
+      clip: {fileID: -6627363476498757099, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: hold_lantern
+      clip: {fileID: -6552075675938978032, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: drive
+      clip: {fileID: -6544096145777225072, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: crouch
+      clip: {fileID: -6539506098491636239, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: walk_formal
+      clip: {fileID: -6512294445896204340, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: pistol_shoot
+      clip: {fileID: -6072339643484475376, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: stand_up
+      clip: {fileID: -5728491389057924323, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit_low
+      clip: {fileID: -5557832162947521415, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: plant
+      clip: {fileID: -5494993162824052015, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: slide_exit
+      clip: {fileID: -5476406481096449782, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: idle_alt
+      clip: {fileID: -5406116914781168247, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: spell_hold
+      clip: {fileID: -5327469643600579757, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: idle
+      clip: {fileID: -5252816984213320552, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: fix
+      clip: {fileID: -5225347522798956506, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit_eat
+      clip: {fileID: -4911608461926599111, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: arms_folded
+      clip: {fileID: -4696317483617590333, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: slide
+      clip: {fileID: -4396656936766697448, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: phone_call
+      clip: {fileID: -4381620373549601090, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: pistol_reload
+      clip: {fileID: -4207131749351095238, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: crouch_walk
+      clip: {fileID: -4063979545114616559, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: get_up
+      clip: {fileID: -3960299167662296387, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: call_from_rail
+      clip: {fileID: -3924528999678702183, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: eat
+      clip: {fileID: -3824078280368627652, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_c
+      clip: {fileID: -3603285084363098143, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: harvest
+      clip: {fileID: -3460697756693329119, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: walk
+      clip: {fileID: -3419257869308726280, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit_down
+      clip: {fileID: -2253836887856944151, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: relaxed
+      clip: {fileID: -2237914873295104884, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit_desk
+      clip: {fileID: -2152444495684248503, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: carry_alt
+      clip: {fileID: -1849971978894751480, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit_talk
+      clip: {fileID: -1638649101608387199, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: hook
+      clip: {fileID: -1442336338546270745, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: jump_air
+      clip: {fileID: -1310281204830426575, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_dash
+      clip: {fileID: -1249061457916040128, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: jump_land
+      clip: {fileID: -1183927508941911679, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: hold_out
+      clip: {fileID: -1010506131498262498, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_a
+      clip: {fileID: -755329392777110418, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: push
+      clip: {fileID: -508507281085051157, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: interact
+      clip: {fileID: -349975395758485852, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: slide_start
+      clip: {fileID: -157808625731078014, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: leap_start
+      clip: {fileID: -125213080359801947, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: tpose
+      clip: {fileID: 416870459326255563, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: lean_rail
+      clip: {fileID: 654821885727185182, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: spell_start
+      clip: {fileID: 699033382837803086, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: hit_chest
+      clip: {fileID: 801164507884311674, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: climb_up
+      clip: {fileID: 917682524140986166, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: spell_end
+      clip: {fileID: 1328504032942673213, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_b_recover
+      clip: {fileID: 1463822955768250630, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: dance
+      clip: {fileID: 1612858678025900376, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: talk
+      clip: {fileID: 1720936854327583921, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: zombie_scratch
+      clip: {fileID: 2081813598005060236, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: chop
+      clip: {fileID: 2106029975725247774, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_a_recover
+      clip: {fileID: 2163230921299857351, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: shield_idle
+      clip: {fileID: 2253124682001014135, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: shield_dash
+      clip: {fileID: 2392320989176684450, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: chop_tree
+      clip: {fileID: 2437154972035953736, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: no
+      clip: {fileID: 2531419619819500719, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: hold_torch
+      clip: {fileID: 3160647987476884999, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_idle
+      clip: {fileID: 3170602791774123700, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_b
+      clip: {fileID: 3369512937279829412, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: pistol_idle
+      clip: {fileID: 3428569897972710837, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit_alt
+      clip: {fileID: 3538145290460686992, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: hook_recover
+      clip: {fileID: 4103744735232412796, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: tread_water
+      clip: {fileID: 4117541950650521355, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: punch_jab
+      clip: {fileID: 5681965422407367169, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: shield_bash
+      clip: {fileID: 6049172098064822271, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: run
+      clip: {fileID: 6200578666267062213, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: open_chest
+      clip: {fileID: 6713588719612198293, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sprint
+      clip: {fileID: 6861445081996442198, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: drink
+      clip: {fileID: 6950375889006756042, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: drive_low
+      clip: {fileID: 7030959628694666179, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_heavy_combo
+      clip: {fileID: 7032078224596006928, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sit
+      clip: {fileID: 7033763884837577785, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: walk_alt
+      clip: {fileID: 7245309525959728400, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: throw
+      clip: {fileID: 7245587569413745938, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: swim
+      clip: {fileID: 7330622477707321032, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_block
+      clip: {fileID: 7349212393663168668, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: pick_up
+      clip: {fileID: 7431391399005418216, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: zombie_idle
+      clip: {fileID: 7722610730852935213, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: sword_attack
+      clip: {fileID: 7903882579884843290, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: punch_cross
+      clip: {fileID: 7948613845723030438, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: zombie_walk
+      clip: {fileID: 8206450268209654776, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: spell_cast
+      clip: {fileID: 8522545327084845137, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: jog
+      clip: {fileID: 8566940052009315487, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+    - id: shield_break
+      clip: {fileID: 8905873043741382302, guid: 26e0d880fe6b66b4c9fe44cdc75a947d, type: 3}
+  - outfitId: 002
+    clips:
+    - id: water
+      clip: {fileID: -9135982268364412651, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: hit_head
+      clip: {fileID: -8302607042845686039, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: carry
+      clip: {fileID: -7793954340717558696, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sit_drink
+      clip: {fileID: -7484290628097009797, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: yes
+      clip: {fileID: -6864363336740891825, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: wave
+      clip: {fileID: -6627363476498757099, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: hold_lantern
+      clip: {fileID: -6552075675938978032, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: drive
+      clip: {fileID: -6544096145777225072, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: walk_formal
+      clip: {fileID: -6512294445896204340, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: pistol_shoot
+      clip: {fileID: -6072339643484475376, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sit_low
+      clip: {fileID: -5557832162947521415, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: idle_alt
+      clip: {fileID: -5406116914781168247, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: spell_hold
+      clip: {fileID: -5327469643600579757, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: idle
+      clip: {fileID: -5252816984213320552, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sit_eat
+      clip: {fileID: -4911608461926599111, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: arms_folded
+      clip: {fileID: -4696317483617590333, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: phone_call
+      clip: {fileID: -4381620373549601090, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: call_from_rail
+      clip: {fileID: -3924528999678702183, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: eat
+      clip: {fileID: -3824078280368627652, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: walk
+      clip: {fileID: -3419257869308726280, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: relaxed
+      clip: {fileID: -2237914873295104884, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sit_desk
+      clip: {fileID: -2152444495684248503, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: carry_alt
+      clip: {fileID: -1849971978894751480, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sit_talk
+      clip: {fileID: -1638649101608387199, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: jump_air
+      clip: {fileID: -1310281204830426575, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: hold_out
+      clip: {fileID: -1010506131498262498, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: interact
+      clip: {fileID: -349975395758485852, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: tpose
+      clip: {fileID: 416870459326255563, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: lean_rail
+      clip: {fileID: 654821885727185182, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: spell_start
+      clip: {fileID: 699033382837803086, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: hit_chest
+      clip: {fileID: 801164507884311674, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: spell_end
+      clip: {fileID: 1328504032942673213, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: talk
+      clip: {fileID: 1720936854327583921, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: chop
+      clip: {fileID: 2106029975725247774, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: shield_idle
+      clip: {fileID: 2253124682001014135, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: chop_tree
+      clip: {fileID: 2437154972035953736, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: no
+      clip: {fileID: 2531419619819500719, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: hold_torch
+      clip: {fileID: 3160647987476884999, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sword_idle
+      clip: {fileID: 3170602791774123700, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: pistol_idle
+      clip: {fileID: 3428569897972710837, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sit_alt
+      clip: {fileID: 3538145290460686992, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: tread_water
+      clip: {fileID: 4117541950650521355, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: punch_jab
+      clip: {fileID: 5681965422407367169, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: shield_bash
+      clip: {fileID: 6049172098064822271, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: run
+      clip: {fileID: 6200578666267062213, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: drink
+      clip: {fileID: 6950375889006756042, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: drive_low
+      clip: {fileID: 7030959628694666179, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: sit
+      clip: {fileID: 7033763884837577785, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: walk_alt
+      clip: {fileID: 7245309525959728400, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: swim
+      clip: {fileID: 7330622477707321032, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: pick_up
+      clip: {fileID: 7431391399005418216, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: zombie_idle
+      clip: {fileID: 7722610730852935213, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: spell_cast
+      clip: {fileID: 8522545327084845137, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+    - id: shield_break
+      clip: {fileID: 8905873043741382302, guid: e09b9b670cc853943a1a9068e3d38696, type: 3}
+  - outfitId: 003
+    clips:
+    - id: water
+      clip: {fileID: -9135982268364412651, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: jump_start
+      clip: {fileID: -9070578397753738753, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: leap_land
+      clip: {fileID: -8832932099061964499, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: leap_air
+      clip: {fileID: -8764304594453716986, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: hit_head
+      clip: {fileID: -8302607042845686039, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: carry
+      clip: {fileID: -7793954340717558696, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: knockback
+      clip: {fileID: -7581460501680462783, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit_drink
+      clip: {fileID: -7484290628097009797, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_combo
+      clip: {fileID: -7271763966999705655, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: roll
+      clip: {fileID: -7254038708117199699, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: yes
+      clip: {fileID: -6864363336740891825, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: death
+      clip: {fileID: -6758483313513240000, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: wave
+      clip: {fileID: -6627363476498757099, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: hold_lantern
+      clip: {fileID: -6552075675938978032, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: drive
+      clip: {fileID: -6544096145777225072, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: crouch
+      clip: {fileID: -6539506098491636239, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: walk_formal
+      clip: {fileID: -6512294445896204340, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: pistol_shoot
+      clip: {fileID: -6072339643484475376, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: stand_up
+      clip: {fileID: -5728491389057924323, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit_low
+      clip: {fileID: -5557832162947521415, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: plant
+      clip: {fileID: -5494993162824052015, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: slide_exit
+      clip: {fileID: -5476406481096449782, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: idle_alt
+      clip: {fileID: -5406116914781168247, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: spell_hold
+      clip: {fileID: -5327469643600579757, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: idle
+      clip: {fileID: -5252816984213320552, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: fix
+      clip: {fileID: -5225347522798956506, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit_eat
+      clip: {fileID: -4911608461926599111, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: arms_folded
+      clip: {fileID: -4696317483617590333, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: slide
+      clip: {fileID: -4396656936766697448, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: phone_call
+      clip: {fileID: -4381620373549601090, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: pistol_reload
+      clip: {fileID: -4207131749351095238, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: crouch_walk
+      clip: {fileID: -4063979545114616559, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: get_up
+      clip: {fileID: -3960299167662296387, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: call_from_rail
+      clip: {fileID: -3924528999678702183, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: eat
+      clip: {fileID: -3824078280368627652, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_c
+      clip: {fileID: -3603285084363098143, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: harvest
+      clip: {fileID: -3460697756693329119, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: walk
+      clip: {fileID: -3419257869308726280, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit_down
+      clip: {fileID: -2253836887856944151, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: relaxed
+      clip: {fileID: -2237914873295104884, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit_desk
+      clip: {fileID: -2152444495684248503, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: carry_alt
+      clip: {fileID: -1849971978894751480, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit_talk
+      clip: {fileID: -1638649101608387199, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: hook
+      clip: {fileID: -1442336338546270745, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: jump_air
+      clip: {fileID: -1310281204830426575, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_dash
+      clip: {fileID: -1249061457916040128, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: jump_land
+      clip: {fileID: -1183927508941911679, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: hold_out
+      clip: {fileID: -1010506131498262498, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_a
+      clip: {fileID: -755329392777110418, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: push
+      clip: {fileID: -508507281085051157, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: interact
+      clip: {fileID: -349975395758485852, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: slide_start
+      clip: {fileID: -157808625731078014, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: leap_start
+      clip: {fileID: -125213080359801947, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: tpose
+      clip: {fileID: 416870459326255563, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: lean_rail
+      clip: {fileID: 654821885727185182, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: spell_start
+      clip: {fileID: 699033382837803086, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: hit_chest
+      clip: {fileID: 801164507884311674, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: climb_up
+      clip: {fileID: 917682524140986166, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: spell_end
+      clip: {fileID: 1328504032942673213, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_b_recover
+      clip: {fileID: 1463822955768250630, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: dance
+      clip: {fileID: 1612858678025900376, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: talk
+      clip: {fileID: 1720936854327583921, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: zombie_scratch
+      clip: {fileID: 2081813598005060236, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: chop
+      clip: {fileID: 2106029975725247774, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_a_recover
+      clip: {fileID: 2163230921299857351, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: shield_idle
+      clip: {fileID: 2253124682001014135, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: shield_dash
+      clip: {fileID: 2392320989176684450, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: chop_tree
+      clip: {fileID: 2437154972035953736, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: no
+      clip: {fileID: 2531419619819500719, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: hold_torch
+      clip: {fileID: 3160647987476884999, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_idle
+      clip: {fileID: 3170602791774123700, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_b
+      clip: {fileID: 3369512937279829412, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: pistol_idle
+      clip: {fileID: 3428569897972710837, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit_alt
+      clip: {fileID: 3538145290460686992, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: hook_recover
+      clip: {fileID: 4103744735232412796, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: tread_water
+      clip: {fileID: 4117541950650521355, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: punch_jab
+      clip: {fileID: 5681965422407367169, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: shield_bash
+      clip: {fileID: 6049172098064822271, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: run
+      clip: {fileID: 6200578666267062213, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: open_chest
+      clip: {fileID: 6713588719612198293, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sprint
+      clip: {fileID: 6861445081996442198, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: drink
+      clip: {fileID: 6950375889006756042, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: drive_low
+      clip: {fileID: 7030959628694666179, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_heavy_combo
+      clip: {fileID: 7032078224596006928, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sit
+      clip: {fileID: 7033763884837577785, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: walk_alt
+      clip: {fileID: 7245309525959728400, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: throw
+      clip: {fileID: 7245587569413745938, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: swim
+      clip: {fileID: 7330622477707321032, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_block
+      clip: {fileID: 7349212393663168668, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: pick_up
+      clip: {fileID: 7431391399005418216, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: zombie_idle
+      clip: {fileID: 7722610730852935213, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: sword_attack
+      clip: {fileID: 7903882579884843290, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: punch_cross
+      clip: {fileID: 7948613845723030438, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: zombie_walk
+      clip: {fileID: 8206450268209654776, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: spell_cast
+      clip: {fileID: 8522545327084845137, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: jog
+      clip: {fileID: 8566940052009315487, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+    - id: shield_break
+      clip: {fileID: 8905873043741382302, guid: 17b6ec14acac1d744bde63d13068d81c, type: 3}
+  - outfitId: 004
+    clips:
+    - id: water
+      clip: {fileID: -9135982268364412651, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: hit_head
+      clip: {fileID: -8302607042845686039, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: carry
+      clip: {fileID: -7793954340717558696, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: sit_drink
+      clip: {fileID: -7484290628097009797, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: yes
+      clip: {fileID: -6864363336740891825, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: wave
+      clip: {fileID: -6627363476498757099, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: hold_lantern
+      clip: {fileID: -6552075675938978032, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: drive
+      clip: {fileID: -6544096145777225072, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: pistol_shoot
+      clip: {fileID: -6072339643484475376, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: sit_low
+      clip: {fileID: -5557832162947521415, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: idle_alt
+      clip: {fileID: -5406116914781168247, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: spell_hold
+      clip: {fileID: -5327469643600579757, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: idle
+      clip: {fileID: -5252816984213320552, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: sit_eat
+      clip: {fileID: -4911608461926599111, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: arms_folded
+      clip: {fileID: -4696317483617590333, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: phone_call
+      clip: {fileID: -4381620373549601090, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: call_from_rail
+      clip: {fileID: -3924528999678702183, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: eat
+      clip: {fileID: -3824078280368627652, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: walk
+      clip: {fileID: -3419257869308726280, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: relaxed
+      clip: {fileID: -2237914873295104884, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: sit_desk
+      clip: {fileID: -2152444495684248503, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: sit_talk
+      clip: {fileID: -1638649101608387199, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: hold_out
+      clip: {fileID: -1010506131498262498, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: interact
+      clip: {fileID: -349975395758485852, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: tpose
+      clip: {fileID: 416870459326255563, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: lean_rail
+      clip: {fileID: 654821885727185182, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: spell_start
+      clip: {fileID: 699033382837803086, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: hit_chest
+      clip: {fileID: 801164507884311674, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: spell_end
+      clip: {fileID: 1328504032942673213, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: dance
+      clip: {fileID: 1612858678025900376, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: talk
+      clip: {fileID: 1720936854327583921, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: chop
+      clip: {fileID: 2106029975725247774, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: no
+      clip: {fileID: 2531419619819500719, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: hold_torch
+      clip: {fileID: 3160647987476884999, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: pistol_idle
+      clip: {fileID: 3428569897972710837, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: sit_alt
+      clip: {fileID: 3538145290460686992, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: tread_water
+      clip: {fileID: 4117541950650521355, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: run
+      clip: {fileID: 6200578666267062213, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: open_chest
+      clip: {fileID: 6713588719612198293, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: drink
+      clip: {fileID: 6950375889006756042, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: drive_low
+      clip: {fileID: 7030959628694666179, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: sit
+      clip: {fileID: 7033763884837577785, guid: f1034c80835146847941eed42d50e908, type: 3}
+    - id: spell_cast
+      clip: {fileID: 8522545327084845137, guid: f1034c80835146847941eed42d50e908, type: 3}
+  lobbyRoomPrefab: {fileID: 0}
+  lobbyFloor: {r: 0.16, g: 0.18, b: 0.2, a: 1}
+  uiPanel: {r: 0.06666667, g: 0.10980392, b: 0.13333334, a: 1}
+  lobbySurfaceMaterial: {fileID: 0}
+  lobbyWall: {r: 0.14, g: 0.2, b: 0.22, a: 1}
+  lobbyMetal: {r: 0.065, g: 0.09, b: 0.1, a: 1}
+  lobbyAccent: {r: 0.9372549, g: 0.7372549, b: 0.46666667, a: 1}
+  lobbyKeyLight: {r: 1, g: 0.83, b: 0.64, a: 1}
+  lobbyFillLight: {r: 0.45, g: 0.72, b: 1, a: 1}
+  lobbySeatSpotColor: {r: 1, g: 0.88, b: 0.67, a: 1}
+  lobbySeatSpotIntensity: 5.5
+  lobbySeatSpotHeight: 3.36
+  lobbySeatSpotAngle: 42
+  lobbyText: {r: 0.9372549, g: 0.9490196, b: 0.92941177, a: 1}
+  lobbyLightIntensity: 7
+  lobbySeatBrightness: {x: 1, y: 1, z: 1, w: 1}
+  lobbyAmbientColor: {r: 1, g: 1, b: 1, a: 1}
+  lobbyFloorGlow: 0.26
+  lobbyBeamOpacity: 0.22
+  lobbyCeilingHeight: 4.38
+  lobbySeatBeamRadius: 0.85
+  lobbyPaletteVersion: 1
+  lobbyCameraPosition: {x: 0, y: 2.7, z: -10}
+  lobbyCameraTarget: {x: 0, y: 1.22, z: 0.75}
+  lobbyFieldOfView: 39
+  lobbySeatPositions:
+  - {x: -2.55, y: 0.22, z: 0.05}
+  - {x: -0.85, y: 0.22, z: 0.05}
+  - {x: 0.85, y: 0.22, z: 0.05}
+  - {x: 2.55, y: 0.22, z: 0.05}
+  flashlightColor: {r: 1, g: 0.93, b: 0.75, a: 1}
+  flashlightPower: 5
+  flashlightRange: 23
+  slippersMultiplier: 1.4
+  crawlNoise: 0.08
+  walkNoise: 0.32
+  runNoise: 0.92
+  waterNoise: 0.32
+  visibilityLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  watchDistance: 100
+  mapRevealDistance: 20
+  keysInChests: 1
+  map001KeysInChests: 1
+  items:
+  - id: key
+    label: "Ch\xECa kh\xF3a"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.93, g: 0.67, b: 0.15, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: coin
+    label: Xu
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 1, g: 0.78, b: 0.11, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: flashlight
+    label: "\u0110\xE8n pin"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.93, g: 0.9, b: 0.7, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: phone
+    label: "\u0110i\u1EC7n tho\u1EA1i"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.29, g: 0.65, b: 0.92, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: stick
+    label: "G\u1EADy"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.55, g: 0.31, b: 0.16, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: slippers
+    label: "D\xE9p ch\u1EA1y"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.46, g: 0.7, b: 0.26, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: map
+    label: "B\u1EA3n \u0111\u1ED3"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.85, g: 0.8, b: 0.57, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: stone
+    label: "\u0110\xE1 n\xE9m"
+    prefab: {fileID: 919132149155446097, guid: cecb93505ab0b0b419244fab28fb1de4, type: 3}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 21300000, guid: d16d9de369b3ae345aeb701cb288760d, type: 3}
+    color: {r: 0.3207547, g: 0.3207547, b: 0.3207547, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: mission2
+    label: "V\u1EADt ph\u1EA9m nhi\u1EC7m v\u1EE5 2"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.35, g: 0.75, b: 0.78, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: mission3
+    label: "V\u1EADt ph\u1EA9m nhi\u1EC7m v\u1EE5 3"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.56, g: 0.84, b: 0.44, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: mission4
+    label: "V\u1EADt ph\u1EA9m nhi\u1EC7m v\u1EE5 4"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.84, g: 0.57, b: 0.41, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: mission5
+    label: "V\u1EADt ph\u1EA9m nhi\u1EC7m v\u1EE5 5"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.55, g: 0.58, b: 0.88, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: mission6
+    label: "V\u1EADt ph\u1EA9m nhi\u1EC7m v\u1EE5 6"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.83, g: 0.55, b: 0.77, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  - id: mission6
+    label: "V\u1EADt ph\u1EA9m nhi\u1EC7m v\u1EE5 6"
+    prefab: {fileID: 0}
+    materialOverride: {fileID: 0}
+    tintPrefab: 0
+    icon: {fileID: 0}
+    color: {r: 0.83, g: 0.55, b: 0.77, a: 1}
+    size: 0.45
+    count: 1
+    value: 5
+  levels:
+  - map: Map001
+    title: "V\xF9ng n\u01B0\u1EDBc t\u1ED1i"
+    hint: "K\u1EBB s\u0103n ti\u1EBFng \u0111\u1ED9ng \u0111i t\u1EDBi ch\u1ED7 nghe
+      ti\u1EBFng. \u0110\u1ED5i v\u1ECB tr\xED trong im l\u1EB7ng."
+    lobbyRules: 
+    creatures:
+    - id: Map001-Q01
+      label: "K\u1EBB s\u0103n ti\u1EBFng \u0111\u1ED9ng"
+      lobbyPortrait: {fileID: 21300000, guid: e0aad554d3a6e0641823522ae7f58039, type: 3}
+      lobbyBehavior: 
+      huntRule: 0
+      prefab: {fileID: 1309486516299566, guid: 227ee07e9e5b7914ba8fbb8f430be9a5, type: 3}
+      materialOverride: {fileID: 0}
+      tintPrefab: 0
+      color: {r: 0.18, g: 0.1, b: 0.11, a: 1}
+      count: 3
+      size: 1
+      pace: 2
+      pursuit: 9
+      sight: 28
+      hearing: 80
+      fieldOfView: 120
+  - map: Map002
+    title: "M\xEA cung"
+    hint: "K\u1EBB quan s\xE1t \u0111u\u1ED5i ng\u01B0\u1EDDi n\xF3 th\u1EA5y \u0111\u1EA7u
+      ti\xEAn v\xE0 b\u1ECF \u0111u\u1ED5i khi m\u1EA5t d\u1EA5u."
+    lobbyRules: 
+    creatures:
+    - id: Map002-Q01
+      label: "K\u1EBB quan s\xE1t"
+      lobbyPortrait: {fileID: 21300000, guid: cd6d7e7d552a99643abd838811e62b8a, type: 3}
+      lobbyBehavior: 
+      huntRule: 1
+      prefab: {fileID: 437422540949733766, guid: ade3bdf2f345de548bb158f2d4e17e8e, type: 3}
+      materialOverride: {fileID: 0}
+      tintPrefab: 0
+      color: {r: 0.18, g: 0.1, b: 0.11, a: 1}
+      count: 4
+      size: 1
+      pace: 2
+      pursuit: 8
+      sight: 41
+      hearing: 23
+      fieldOfView: 120
+  - map: Map003
+    title: "Tr\u1EA1m b\u01A1m \xE1p l\u1EF1c"
+    hint: "B\xF3ng t\u1ED1i d\u1EEBng khi b\u1ECB nh\xECn th\u1EA5y. N\xF3 ch\u1EC9
+      b\u1EAFt \u0111\u1EA7u s\u0103n sau khi c\xF3 ng\u01B0\u1EDDi t\u1EDBi g\u1EA7n
+      trong ph\xF2ng."
+    lobbyRules: 
+    creatures:
+    - id: Map003-Q01
+      label: "B\xF3ng t\u1ED1i"
+      lobbyPortrait: {fileID: 21300000, guid: 22d0aba1ef633564ba18ea22288a372d, type: 3}
+      lobbyBehavior: 
+      huntRule: 2
+      prefab: {fileID: 919132149155446097, guid: 939dd2b1b2633e840b9645b503fa3457, type: 3}
+      materialOverride: {fileID: 0}
+      tintPrefab: 0
+      color: {r: 0.18, g: 0.1, b: 0.11, a: 1}
+      count: 14
+      size: 1
+      pace: 2
+      pursuit: 2.3
+      sight: 13
+      hearing: 40
+      fieldOfView: 120

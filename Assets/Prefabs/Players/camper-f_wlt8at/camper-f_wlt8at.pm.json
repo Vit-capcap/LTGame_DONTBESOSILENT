@@ -1,0 +1,993 @@
+{
+  "schema": "polymolly.unity/3",
+  "name": "camper-f_wlt8at",
+  "model": "camper-f_wlt8at.fbx",
+  "format": "fbx",
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "note": "positions are glTF space (right-handed, +Y up, +Z front); the postprocessor converts to Unity (x → -x)",
+  "displayName": "Camper (woman)",
+  "category": "figures",
+  "family": "People",
+  "kit": null,
+  "kits": [],
+  "tags": [],
+  "description": "",
+  "recipeVersion": null,
+  "params": {
+    "height": 1.66,
+    "build": 0.45,
+    "pose": "tpose",
+    "bust": 0.3,
+    "belt": false,
+    "lapels": "plain",
+    "bedroll": false,
+    "eyeStyle": "glint",
+    "expression": "neutral",
+    "hairStyle": "ponytail",
+    "shirt": "#b0452e",
+    "trousers": "#5b5a44",
+    "beltColor": "#3a2e26",
+    "jacket": "#4a5a3a",
+    "lapelColor": "#3a4a2c",
+    "backpack": "#6b4a2a",
+    "bedrollColor": "#6a7a4a",
+    "boots": "#4a3424",
+    "skin": "#8d5a3c",
+    "eyes": "#3a2416",
+    "hair": "#1e1814",
+    "hairTie": "#d8873a",
+    "collider": "auto",
+    "pivot": "base",
+    "lod": 0,
+    "budget": "desktop"
+  },
+  "seed": 0,
+  "size_m": {
+    "x": 1.406,
+    "y": 1.6448,
+    "z": 0.4819
+  },
+  "bounds_min": {
+    "x": -0.703,
+    "y": 0,
+    "z": -0.3086
+  },
+  "bounds_max": {
+    "x": 0.703,
+    "y": 1.6448,
+    "z": 0.1733
+  },
+  "pivot": "ground",
+  "tris": 3490,
+  "material": {
+    "name": "pm_palette",
+    "baseMap": "camper-f_wlt8at_palette.png",
+    "emissionMap": "camper-f_wlt8at_palette_emit.png",
+    "metallicRoughnessMap": "",
+    "roughness": 0.85,
+    "metallic": 0,
+    "emissionStrength": 1
+  },
+  "colliders": [
+    {
+      "type": "capsule",
+      "name": "body",
+      "center": {
+        "x": 0,
+        "y": 0.83,
+        "z": 0
+      },
+      "size": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.2277,
+      "height": 1.66,
+      "axis": "y",
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 1
+      }
+    }
+  ],
+  "sockets": [],
+  "parts": [],
+  "recipe": "camper-f",
+  "version": "0.2.1",
+  "hash": "sha256:b69253ced64cf479c93f27d5ed9cda798f61d9dd5b5cce5f8cca9bf77a8545d9",
+  "receipt": {
+    "schema": "polymolly.receipt/1",
+    "recipe": "camper-f",
+    "version": "0.2.1",
+    "exporter": "polymolly-export@0.30.0",
+    "name": "Camper (woman)",
+    "params": {
+      "height": 1.66,
+      "build": 0.45,
+      "pose": "tpose",
+      "bust": 0.3,
+      "belt": false,
+      "lapels": "plain",
+      "bedroll": false,
+      "eyeStyle": "glint",
+      "expression": "neutral",
+      "hairStyle": "ponytail",
+      "shirt": "#b0452e",
+      "trousers": "#5b5a44",
+      "beltColor": "#3a2e26",
+      "jacket": "#4a5a3a",
+      "lapelColor": "#3a4a2c",
+      "backpack": "#6b4a2a",
+      "bedrollColor": "#6a7a4a",
+      "boots": "#4a3424",
+      "skin": "#8d5a3c",
+      "eyes": "#3a2416",
+      "hair": "#1e1814",
+      "hairTie": "#d8873a",
+      "collider": "auto",
+      "pivot": "base",
+      "lod": 0,
+      "budget": "desktop"
+    },
+    "seed": 0,
+    "hash": "sha256:b69253ced64cf479c93f27d5ed9cda798f61d9dd5b5cce5f8cca9bf77a8545d9",
+    "tris": 3490,
+    "size_m": {
+      "x": 1.406,
+      "y": 1.6448,
+      "z": 0.4819
+    },
+    "bounds_m": {
+      "min": {
+        "x": -0.703,
+        "y": 0,
+        "z": -0.3086
+      },
+      "max": {
+        "x": 0.703,
+        "y": 1.6448,
+        "z": 0.1733
+      }
+    },
+    "units": "m",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "base",
+    "colliders": [
+      {
+        "type": "capsule",
+        "name": "body",
+        "center": {
+          "x": 0,
+          "y": 0.83,
+          "z": 0
+        },
+        "radius": 0.2277,
+        "height": 1.66,
+        "axis": "y"
+      }
+    ],
+    "sockets": [],
+    "parts": [
+      "hips",
+      "spine",
+      "chest",
+      "upperChest",
+      "upperLeg_L",
+      "upperLeg_R",
+      "lowerLeg_L",
+      "lowerLeg_R",
+      "foot_L",
+      "foot_R",
+      "toe_L",
+      "toe_R",
+      "neck",
+      "upperArm_L",
+      "upperArm_R",
+      "lowerArm_L",
+      "lowerArm_R",
+      "hand_L",
+      "hand_R",
+      "head"
+    ],
+    "palette": {
+      "image": "palette",
+      "cell_px": 16,
+      "width": 512,
+      "height": 16,
+      "emissive": {
+        "image": "palette_emit",
+        "strength": 1
+      },
+      "orm": null,
+      "swatches": [
+        {
+          "name": "shirt",
+          "slot": "shirt",
+          "hex": "#b0452e",
+          "cell": [
+            0,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "trousers",
+          "slot": "trousers",
+          "hex": "#5b5a44",
+          "cell": [
+            1,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "waistband",
+          "slot": "waistband",
+          "hex": "#4c4c39",
+          "cell": [
+            2,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "jacket",
+          "slot": "jacket",
+          "hex": "#4a5a3a",
+          "cell": [
+            3,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "jacketShade",
+          "slot": "jacketShade",
+          "hex": "#414f33",
+          "cell": [
+            4,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "jacketLining",
+          "slot": "jacketLining",
+          "hex": "#313b26",
+          "cell": [
+            5,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "shirtTrim",
+          "slot": "shirtTrim",
+          "hex": "#973b28",
+          "cell": [
+            6,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "jacketLapel",
+          "slot": "jacketLapel",
+          "hex": "#414f33",
+          "cell": [
+            7,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "packShade",
+          "slot": "packShade",
+          "hex": "#5a3e23",
+          "cell": [
+            8,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "pack",
+          "slot": "pack",
+          "hex": "#6b4a2a",
+          "cell": [
+            9,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "packStrap",
+          "slot": "packStrap",
+          "hex": "#3e2b18",
+          "cell": [
+            10,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "boots",
+          "slot": "boots",
+          "hex": "#4a3424",
+          "cell": [
+            11,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "sole",
+          "slot": "sole",
+          "hex": "#291d14",
+          "cell": [
+            12,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "skin",
+          "slot": "skin",
+          "hex": "#8d5a3c",
+          "cell": [
+            13,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "lips",
+          "slot": "lips",
+          "hex": "#71342b",
+          "cell": [
+            14,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "eyeDark",
+          "slot": "eyeDark",
+          "hex": "#1d140e",
+          "cell": [
+            15,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "brow",
+          "slot": "brow",
+          "hex": "#1a1512",
+          "cell": [
+            16,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "glint",
+          "slot": "glint",
+          "hex": "#ffffff",
+          "cell": [
+            17,
+            0
+          ],
+          "emissive": "#dadada",
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "hair",
+          "slot": "hair",
+          "hex": "#1e1814",
+          "cell": [
+            18,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        },
+        {
+          "name": "hairTie",
+          "slot": "hairTie",
+          "hex": "#d8873a",
+          "cell": [
+            19,
+            0
+          ],
+          "roughness": 0.85,
+          "metalness": 0
+        }
+      ]
+    },
+    "rig": {
+      "convention": "humanoid/2",
+      "skeleton": "Armature",
+      "root": "mixamorig:Hips",
+      "joints": 25,
+      "hip_height_m": 0.8537,
+      "bind_pose": "T-pose",
+      "names": "Mixamo (prefix \"mixamorig:\")",
+      "map": {
+        "hips": {
+          "bone": "mixamorig:Hips",
+          "unity": "Hips",
+          "godot": "Hips"
+        },
+        "spine": {
+          "bone": "mixamorig:Spine",
+          "unity": "Spine",
+          "godot": "Spine"
+        },
+        "chest": {
+          "bone": "mixamorig:Spine1",
+          "unity": "Chest",
+          "godot": "Chest"
+        },
+        "upperChest": {
+          "bone": "mixamorig:Spine2",
+          "unity": "UpperChest",
+          "godot": "UpperChest"
+        },
+        "neck": {
+          "bone": "mixamorig:Neck",
+          "unity": "Neck",
+          "godot": "Neck"
+        },
+        "head": {
+          "bone": "mixamorig:Head",
+          "unity": "Head",
+          "godot": "Head"
+        },
+        "headTop": {
+          "bone": "mixamorig:HeadTop_End",
+          "unity": null,
+          "godot": null
+        },
+        "shoulder_L": {
+          "bone": "mixamorig:LeftShoulder",
+          "unity": "LeftShoulder",
+          "godot": "LeftShoulder"
+        },
+        "upperArm_L": {
+          "bone": "mixamorig:LeftArm",
+          "unity": "LeftUpperArm",
+          "godot": "LeftUpperArm"
+        },
+        "lowerArm_L": {
+          "bone": "mixamorig:LeftForeArm",
+          "unity": "LeftLowerArm",
+          "godot": "LeftLowerArm"
+        },
+        "hand_L": {
+          "bone": "mixamorig:LeftHand",
+          "unity": "LeftHand",
+          "godot": "LeftHand"
+        },
+        "shoulder_R": {
+          "bone": "mixamorig:RightShoulder",
+          "unity": "RightShoulder",
+          "godot": "RightShoulder"
+        },
+        "upperArm_R": {
+          "bone": "mixamorig:RightArm",
+          "unity": "RightUpperArm",
+          "godot": "RightUpperArm"
+        },
+        "lowerArm_R": {
+          "bone": "mixamorig:RightForeArm",
+          "unity": "RightLowerArm",
+          "godot": "RightLowerArm"
+        },
+        "hand_R": {
+          "bone": "mixamorig:RightHand",
+          "unity": "RightHand",
+          "godot": "RightHand"
+        },
+        "upperLeg_L": {
+          "bone": "mixamorig:LeftUpLeg",
+          "unity": "LeftUpperLeg",
+          "godot": "LeftUpperLeg"
+        },
+        "lowerLeg_L": {
+          "bone": "mixamorig:LeftLeg",
+          "unity": "LeftLowerLeg",
+          "godot": "LeftLowerLeg"
+        },
+        "foot_L": {
+          "bone": "mixamorig:LeftFoot",
+          "unity": "LeftFoot",
+          "godot": "LeftFoot"
+        },
+        "toe_L": {
+          "bone": "mixamorig:LeftToeBase",
+          "unity": "LeftToes",
+          "godot": "LeftToes"
+        },
+        "toeEnd_L": {
+          "bone": "mixamorig:LeftToe_End",
+          "unity": null,
+          "godot": null
+        },
+        "upperLeg_R": {
+          "bone": "mixamorig:RightUpLeg",
+          "unity": "RightUpperLeg",
+          "godot": "RightUpperLeg"
+        },
+        "lowerLeg_R": {
+          "bone": "mixamorig:RightLeg",
+          "unity": "RightLowerLeg",
+          "godot": "RightLowerLeg"
+        },
+        "foot_R": {
+          "bone": "mixamorig:RightFoot",
+          "unity": "RightFoot",
+          "godot": "RightFoot"
+        },
+        "toe_R": {
+          "bone": "mixamorig:RightToeBase",
+          "unity": "RightToes",
+          "godot": "RightToes"
+        },
+        "toeEnd_R": {
+          "bone": "mixamorig:RightToe_End",
+          "unity": null,
+          "godot": null
+        }
+      },
+      "weights": "hybrid/11: soft torso / neck blend bands, rigid limbs with 128/127 seams (SPEC §18.3.2–3)",
+      "clips": [
+        "tpose",
+        "relaxed",
+        "idle",
+        "wave",
+        "walk",
+        "run",
+        "sit",
+        "carry",
+        "chop",
+        "drink",
+        "eat",
+        "sit_drink",
+        "sit_eat",
+        "sit_desk",
+        "drive_low",
+        "sit_low",
+        "idle_alt",
+        "crouch",
+        "hold_torch",
+        "hold_lantern",
+        "arms_folded",
+        "lean_rail",
+        "call_from_rail",
+        "walk_alt",
+        "walk_formal",
+        "jog",
+        "sprint",
+        "crouch_walk",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "roll",
+        "climb_up",
+        "slide_start",
+        "slide",
+        "slide_exit",
+        "leap_start",
+        "leap_air",
+        "leap_land",
+        "swim",
+        "tread_water",
+        "sit_down",
+        "sit_alt",
+        "sit_talk",
+        "stand_up",
+        "get_up",
+        "talk",
+        "phone_call",
+        "yes",
+        "no",
+        "hold_out",
+        "dance",
+        "interact",
+        "pick_up",
+        "push",
+        "open_chest",
+        "fix",
+        "drive",
+        "carry_alt",
+        "chop_tree",
+        "harvest",
+        "plant",
+        "water",
+        "punch_jab",
+        "punch_cross",
+        "hook",
+        "hook_recover",
+        "hit_chest",
+        "hit_head",
+        "knockback",
+        "death",
+        "throw",
+        "sword_idle",
+        "sword_attack",
+        "sword_block",
+        "sword_dash",
+        "sword_a",
+        "sword_a_recover",
+        "sword_b",
+        "sword_b_recover",
+        "sword_c",
+        "sword_combo",
+        "sword_heavy_combo",
+        "shield_idle",
+        "shield_break",
+        "shield_dash",
+        "shield_bash",
+        "pistol_idle",
+        "pistol_shoot",
+        "pistol_reload",
+        "spell_start",
+        "spell_hold",
+        "spell_cast",
+        "spell_end",
+        "zombie_idle",
+        "zombie_walk",
+        "zombie_scratch"
+      ],
+      "clips_origin": "Poly Molly code clips: computed from joint-angle formulas written by Poly Molly (packages/core/anim/clips.js); no motion capture, Mixamo or other third-party animation data; ship with the model under its licence. Library clips (81): Quaternius Universal Animation Library 1 + 2 (CC0 1.0, quaternius.com), retargeted onto the humanoid/2 skeleton by Poly Molly.",
+      "clips_once": [
+        "call_from_rail",
+        "jump_start",
+        "jump_land",
+        "roll",
+        "climb_up",
+        "slide_start",
+        "slide_exit",
+        "leap_start",
+        "leap_land",
+        "sit_down",
+        "stand_up",
+        "get_up",
+        "yes",
+        "hold_out",
+        "interact",
+        "pick_up",
+        "open_chest",
+        "fix",
+        "harvest",
+        "plant",
+        "water",
+        "punch_jab",
+        "punch_cross",
+        "hook",
+        "hook_recover",
+        "hit_chest",
+        "hit_head",
+        "knockback",
+        "death",
+        "throw",
+        "sword_idle",
+        "sword_attack",
+        "sword_block",
+        "sword_dash",
+        "sword_a",
+        "sword_a_recover",
+        "sword_b",
+        "sword_b_recover",
+        "sword_c",
+        "sword_combo",
+        "sword_heavy_combo",
+        "shield_break",
+        "shield_dash",
+        "shield_bash",
+        "pistol_shoot",
+        "pistol_reload",
+        "spell_start",
+        "spell_cast",
+        "spell_end",
+        "zombie_scratch"
+      ]
+    },
+    "license": "Poly Molly Free License (https://polymolly.dev/license)",
+    "via": "site"
+  },
+  "rig": {
+    "convention": "humanoid/2",
+    "root": "mixamorig:Hips",
+    "avatar": "Humanoid",
+    "clips": [
+      "tpose",
+      "relaxed",
+      "idle",
+      "wave",
+      "walk",
+      "run",
+      "sit",
+      "carry",
+      "chop",
+      "drink",
+      "eat",
+      "sit_drink",
+      "sit_eat",
+      "sit_desk",
+      "drive_low",
+      "sit_low",
+      "idle_alt",
+      "crouch",
+      "hold_torch",
+      "hold_lantern",
+      "arms_folded",
+      "lean_rail",
+      "call_from_rail",
+      "walk_alt",
+      "walk_formal",
+      "jog",
+      "sprint",
+      "crouch_walk",
+      "jump_start",
+      "jump_air",
+      "jump_land",
+      "roll",
+      "climb_up",
+      "slide_start",
+      "slide",
+      "slide_exit",
+      "leap_start",
+      "leap_air",
+      "leap_land",
+      "swim",
+      "tread_water",
+      "sit_down",
+      "sit_alt",
+      "sit_talk",
+      "stand_up",
+      "get_up",
+      "talk",
+      "phone_call",
+      "yes",
+      "no",
+      "hold_out",
+      "dance",
+      "interact",
+      "pick_up",
+      "push",
+      "open_chest",
+      "fix",
+      "drive",
+      "carry_alt",
+      "chop_tree",
+      "harvest",
+      "plant",
+      "water",
+      "punch_jab",
+      "punch_cross",
+      "hook",
+      "hook_recover",
+      "hit_chest",
+      "hit_head",
+      "knockback",
+      "death",
+      "throw",
+      "sword_idle",
+      "sword_attack",
+      "sword_block",
+      "sword_dash",
+      "sword_a",
+      "sword_a_recover",
+      "sword_b",
+      "sword_b_recover",
+      "sword_c",
+      "sword_combo",
+      "sword_heavy_combo",
+      "shield_idle",
+      "shield_break",
+      "shield_dash",
+      "shield_bash",
+      "pistol_idle",
+      "pistol_shoot",
+      "pistol_reload",
+      "spell_start",
+      "spell_hold",
+      "spell_cast",
+      "spell_end",
+      "zombie_idle",
+      "zombie_walk",
+      "zombie_scratch"
+    ],
+    "once": [
+      "call_from_rail",
+      "jump_start",
+      "jump_land",
+      "roll",
+      "climb_up",
+      "slide_start",
+      "slide_exit",
+      "leap_start",
+      "leap_land",
+      "sit_down",
+      "stand_up",
+      "get_up",
+      "yes",
+      "hold_out",
+      "interact",
+      "pick_up",
+      "open_chest",
+      "fix",
+      "harvest",
+      "plant",
+      "water",
+      "punch_jab",
+      "punch_cross",
+      "hook",
+      "hook_recover",
+      "hit_chest",
+      "hit_head",
+      "knockback",
+      "death",
+      "throw",
+      "sword_idle",
+      "sword_attack",
+      "sword_block",
+      "sword_dash",
+      "sword_a",
+      "sword_a_recover",
+      "sword_b",
+      "sword_b_recover",
+      "sword_c",
+      "sword_combo",
+      "sword_heavy_combo",
+      "shield_break",
+      "shield_dash",
+      "shield_bash",
+      "pistol_shoot",
+      "pistol_reload",
+      "spell_start",
+      "spell_cast",
+      "spell_end",
+      "zombie_scratch"
+    ],
+    "clips_origin": "Poly Molly code clips: computed from joint-angle formulas written by Poly Molly (packages/core/anim/clips.js); no motion capture, Mixamo or other third-party animation data; ship with the model under its licence. Library clips (81): Quaternius Universal Animation Library 1 + 2 (CC0 1.0, quaternius.com), retargeted onto the humanoid/2 skeleton by Poly Molly.",
+    "bones": [
+      {
+        "part": "hips",
+        "bone": "mixamorig:Hips",
+        "human": "Hips"
+      },
+      {
+        "part": "spine",
+        "bone": "mixamorig:Spine",
+        "human": "Spine"
+      },
+      {
+        "part": "chest",
+        "bone": "mixamorig:Spine1",
+        "human": "Chest"
+      },
+      {
+        "part": "upperChest",
+        "bone": "mixamorig:Spine2",
+        "human": "UpperChest"
+      },
+      {
+        "part": "neck",
+        "bone": "mixamorig:Neck",
+        "human": "Neck"
+      },
+      {
+        "part": "head",
+        "bone": "mixamorig:Head",
+        "human": "Head"
+      },
+      {
+        "part": "shoulder_L",
+        "bone": "mixamorig:LeftShoulder",
+        "human": "LeftShoulder"
+      },
+      {
+        "part": "upperArm_L",
+        "bone": "mixamorig:LeftArm",
+        "human": "LeftUpperArm"
+      },
+      {
+        "part": "lowerArm_L",
+        "bone": "mixamorig:LeftForeArm",
+        "human": "LeftLowerArm"
+      },
+      {
+        "part": "hand_L",
+        "bone": "mixamorig:LeftHand",
+        "human": "LeftHand"
+      },
+      {
+        "part": "shoulder_R",
+        "bone": "mixamorig:RightShoulder",
+        "human": "RightShoulder"
+      },
+      {
+        "part": "upperArm_R",
+        "bone": "mixamorig:RightArm",
+        "human": "RightUpperArm"
+      },
+      {
+        "part": "lowerArm_R",
+        "bone": "mixamorig:RightForeArm",
+        "human": "RightLowerArm"
+      },
+      {
+        "part": "hand_R",
+        "bone": "mixamorig:RightHand",
+        "human": "RightHand"
+      },
+      {
+        "part": "upperLeg_L",
+        "bone": "mixamorig:LeftUpLeg",
+        "human": "LeftUpperLeg"
+      },
+      {
+        "part": "lowerLeg_L",
+        "bone": "mixamorig:LeftLeg",
+        "human": "LeftLowerLeg"
+      },
+      {
+        "part": "foot_L",
+        "bone": "mixamorig:LeftFoot",
+        "human": "LeftFoot"
+      },
+      {
+        "part": "toe_L",
+        "bone": "mixamorig:LeftToeBase",
+        "human": "LeftToes"
+      },
+      {
+        "part": "upperLeg_R",
+        "bone": "mixamorig:RightUpLeg",
+        "human": "RightUpperLeg"
+      },
+      {
+        "part": "lowerLeg_R",
+        "bone": "mixamorig:RightLeg",
+        "human": "RightLowerLeg"
+      },
+      {
+        "part": "foot_R",
+        "bone": "mixamorig:RightFoot",
+        "human": "RightFoot"
+      },
+      {
+        "part": "toe_R",
+        "bone": "mixamorig:RightToeBase",
+        "human": "RightToes"
+      }
+    ]
+  }
+}

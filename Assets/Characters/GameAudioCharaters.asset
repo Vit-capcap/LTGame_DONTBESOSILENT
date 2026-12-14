@@ -1,0 +1,149 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f4d12124e025193a95797e99a6dddd0, type: 3}
+  m_Name: GameAudioCharaters
+  m_EditorClassIdentifier: 
+  audioGame:
+    audio: {fileID: 8300000, guid: adae8112b032ce0419c16f5297001151, type: 3}
+    gain: 0.3
+    interval: 0
+    legacyReplayDelay: -2
+  audioMap001:
+    audio: {fileID: 8300000, guid: 240743c22a3ebf844adb0fb9a0f612a1, type: 3}
+    gain: 1
+    interval: 0
+    legacyReplayDelay: -2
+  audioMap002:
+    audio: {fileID: 8300000, guid: 67d9a4df9f564384fb9f4c81c79b79b5, type: 3}
+    gain: 0.3
+    interval: 0
+    legacyReplayDelay: -2
+  audioMap003:
+    audio: {fileID: 8300000, guid: 6613014d77a0b77449f49d19f53408a5, type: 3}
+    gain: 0.3
+    interval: 20
+    legacyReplayDelay: -2
+  audioResultDefeat:
+    audio: {fileID: 8300000, guid: 264db53e588bf2c48a9b29c7f0a14494, type: 3}
+    gain: 0.9
+    interval: -1
+    legacyReplayDelay: -2
+  audioResultVictory:
+    audio: {fileID: 8300000, guid: 2a443c99b4b48034dac662281faa0c9d, type: 3}
+    gain: 0.5
+    interval: -1
+    legacyReplayDelay: -2
+  audioMonster001:
+    audio: {fileID: 8300000, guid: 6902f9de748cb384a919b4d05ef09a71, type: 3}
+    gain: 1
+    interval: 6
+    legacyReplayDelay: -2
+  audioMonster002:
+    audio: {fileID: 8300000, guid: d72fa39a06b8a1a43afe7b973a4ba5f8, type: 3}
+    gain: 0.4
+    interval: 6
+    legacyReplayDelay: -2
+  audioMonster001Walk:
+    audio: {fileID: 8300000, guid: 631b39188506c4d42a47851096ba459c, type: 3}
+    gain: 0.5
+    interval: 0.64
+    legacyReplayDelay: -2
+  audioMonster002Walk:
+    audio: {fileID: 8300000, guid: fecf64d49d2c1164086388a19db5b5ef, type: 3}
+    gain: 0.3
+    interval: 0.57
+    legacyReplayDelay: -2
+  audioMonster001Run:
+    audio: {fileID: 8300000, guid: 631b39188506c4d42a47851096ba459c, type: 3}
+    gain: 1
+    interval: 0.3
+    legacyReplayDelay: -2
+  audioMonster002Run:
+    audio: {fileID: 8300000, guid: fecf64d49d2c1164086388a19db5b5ef, type: 3}
+    gain: 0.6
+    interval: 0.32999998
+    legacyReplayDelay: -2
+  audioPlayerBack:
+    audio: {fileID: 8300000, guid: 6b51cba04e4089441bbf2717ddcb42e8, type: 3}
+    gain: 0.8
+    interval: 0.6
+    legacyReplayDelay: -2
+  audioPlayerRun:
+    audio: {fileID: 8300000, guid: 655fc97a6bcddf8429784051b2ee9420, type: 3}
+    gain: 0.6
+    interval: 0.2
+    legacyReplayDelay: -2
+  audioPlayerRunWater:
+    audio: {fileID: 8300000, guid: f25aaf5455852f445add13f046bf40ad, type: 3}
+    gain: 0.72
+    interval: 0.2
+    legacyReplayDelay: -2
+  audioPlayerWalk:
+    audio: {fileID: 8300000, guid: 6b51cba04e4089441bbf2717ddcb42e8, type: 3}
+    gain: 1
+    interval: 0.48
+    legacyReplayDelay: -2
+  audioPlayerWalkWater:
+    audio: {fileID: 8300000, guid: f25aaf5455852f445add13f046bf40ad, type: 3}
+    gain: 0.4
+    interval: 0.4
+    legacyReplayDelay: -2
+  audioPlayerDeath:
+    audio: {fileID: 8300000, guid: 4dfe857fcaac34040bf8b534627065d9, type: 3}
+    gain: 0.4
+    interval: -1
+    legacyReplayDelay: -2
+  audioPlayerJump:
+    audio: {fileID: 8300000, guid: 5755716bd8e20a441890df8e320281f7, type: 3}
+    gain: 0.5
+    interval: -1
+    legacyReplayDelay: -2
+  audioPlayerWaterJump:
+    audio: {fileID: 8300000, guid: 5755716bd8e20a441890df8e320281f7, type: 3}
+    gain: 0.65
+    interval: -1
+    legacyReplayDelay: -2
+  audioPlayerWaterEnter:
+    audio: {fileID: 8300000, guid: 75cc3a1bdf1164342877d10ca9b79424, type: 3}
+    gain: 0.45
+    interval: -1
+    legacyReplayDelay: -2
+  audioPlayerWaterLand:
+    audio: {fileID: 8300000, guid: 75cc3a1bdf1164342877d10ca9b79424, type: 3}
+    gain: 0.6
+    interval: -1
+    legacyReplayDelay: -2
+  audioPlayerLand:
+    audio: {fileID: 8300000, guid: 261649267a88e1d4387c847581dfa909, type: 3}
+    gain: 0.28
+    interval: -1
+    legacyReplayDelay: -2
+  audioPlayerPutDown:
+    audio: {fileID: 8300000, guid: 3a20705c93ef02243a5119d657e970bf, type: 3}
+    gain: 1
+    interval: -1
+    legacyReplayDelay: -2
+  audioKey:
+    audio: {fileID: 8300000, guid: 3a20705c93ef02243a5119d657e970bf, type: 3}
+    gain: 1
+    interval: -1
+    legacyReplayDelay: -2
+  audioExit:
+    audio: {fileID: 8300000, guid: 26e97a818c6117047b9dd56d6532b2f5, type: 3}
+    gain: 1
+    interval: 0.6
+    legacyReplayDelay: -2
+  audioItemDrop:
+    audio: {fileID: 8300000, guid: 261649267a88e1d4387c847581dfa909, type: 3}
+    gain: 0.28
+    interval: -1
+    legacyReplayDelay: -2

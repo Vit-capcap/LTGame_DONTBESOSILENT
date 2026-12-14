@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c131e0599ce4b11a26341412212b851, type: 3}
+  m_Name: MainHubCharacters
+  m_EditorClassIdentifier: 
+  sourceCatalog: {fileID: 0}
+  isDefaultCatalog: 1
+  characters:
+  - id: 001
+    displayName: "C\xF4ng nh\xE2n l\u01B0\u01A1ng 5tr"
+    prefab: {fileID: 919132149155446097, guid: ec439af5987bffa4195f150e743b417a, type: 3}
+    thumbnail: {fileID: 21300000, guid: 8572da6ebde3a094cbf70fc8029e44f9, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: 26e0d880fe6b66b4c9fe44cdc75a947d:919132149155446097
+  - id: 002
+    displayName: "Cha gi\xE0 d\xEA"
+    prefab: {fileID: 919132149155446097, guid: 5a426c4cc253361458f17610ba9dc4f0, type: 3}
+    thumbnail: {fileID: 21300000, guid: 5483468051dbfdc47ac6deae079cb96b, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: e09b9b670cc853943a1a9068e3d38696:919132149155446097
+  - id: 003
+    displayName: "Nh\u1ECF da \u0111en"
+    prefab: {fileID: 919132149155446097, guid: 6375a6350c71f464fb92b63e6d63f616, type: 3}
+    thumbnail: {fileID: 21300000, guid: d2cd1a4e58e9d004aaafb5e80e698307, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: 17b6ec14acac1d744bde63d13068d81c:919132149155446097
+  - id: 004
+    displayName: "Cha qu\xFD s\u1EDD t\u1ED9c"
+    prefab: {fileID: 919132149155446097, guid: 96158fe1c31f29b4e8e704a782347305, type: 3}
+    thumbnail: {fileID: 21300000, guid: fa04930589136d345ab541da5a113a70, type: 3}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: f1034c80835146847941eed42d50e908:919132149155446097
+  products:
+  - id: flashlight
+    displayName: "\u0110\xE8n pin"
+    price: 20
+    description: "Chi\u1EBFu s\xE1ng khi \u0111i qua khu v\u1EF1c t\u1ED1i."
+    thumbnail: {fileID: 21300000, guid: 0a241dbf22157cd4d9d11af3793e2044, type: 3}
+  - id: phone
+    displayName: "\u0110i\u1EC7n tho\u1EA1i"
+    price: 35
+    description: "G\u1EEDi tin nh\u1EAFn cho \u0111\u1ED3ng \u0111\u1ED9i trong tr\u1EADn."
+    thumbnail: {fileID: 21300000, guid: 105cf581dffacc24e8e040574a2277d6, type: 3}
+  - id: stick
+    displayName: "G\u1EADy"
+    price: 30
+    description: "D\xF9ng \u0111\u1EC3 \u0111\u1EADp r\u01B0\u01A1ng l\u1EA5y ch\xECa
+      kh\xF3a."
+    thumbnail: {fileID: 21300000, guid: 36d088c1ec7382246b5c2144b3169ff0, type: 3}
+  - id: slippers
+    displayName: "D\xE9p ch\u1EA1y"
+    price: 35
+    description: "T\u0103ng t\u1ED1c \u0111\u1ED9 di chuy\u1EC3n."
+    thumbnail: {fileID: 21300000, guid: c3c737019120f2045b3b08f12ea0f96a, type: 3}
+  - id: map
+    displayName: "B\u1EA3n \u0111\u1ED3"
+    price: 40
+    description: "Xem v\u1ECB tr\xED c\u1EE7a c\xE1c \u0111\u1ED3ng \u0111\u1ED9i."
+    thumbnail: {fileID: 21300000, guid: f8c0710f1d40adf48af6406848365e0d, type: 3}
+  - id: stone
+    displayName: "\u0110\xE1 n\xE9m"
+    price: 10
+    description: "D\xF9ng \u0111\u1EC3 n\xE9m \u0111\u1EC3 g\xE2y ra ti\u1EBFng \u0111\u1ED9ng
+      d\u1EE5 d\u1ED7 qu\xE1i v\u1EADt"
+    thumbnail: {fileID: 21300000, guid: d16d9de369b3ae345aeb701cb288760d, type: 3}
+  initialized: 1
+  nextCharacterNumber: 5
+  model001:
+    id: 
+    displayName: 
+    prefab: {fileID: 0}
+    thumbnail: {fileID: 0}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: 
+  model002:
+    id: 
+    displayName: 
+    prefab: {fileID: 0}
+    thumbnail: {fileID: 0}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: 
+  model003:
+    id: 
+    displayName: 
+    prefab: {fileID: 0}
+    thumbnail: {fileID: 0}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: 
+  model004:
+    id: 
+    displayName: 
+    prefab: {fileID: 0}
+    thumbnail: {fileID: 0}
+    scale: 1
+    offset: {x: 0, y: 0, z: 0}
+    yawOffset: 0
+    generatedFrom: 

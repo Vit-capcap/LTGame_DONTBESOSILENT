@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6631f8bbd888575aa699d4eda542d0eb, type: 3}
+  m_Name: Map003DarkRoomVisionCharaters
+  m_EditorClassIdentifier: Assembly-CSharp::PressurePump.Player.Map003DarkRoomVisionCharaters
+  finalFadeMeters: 5
+  fallbackRoomColor: {r: 0.047, g: 0.067, b: 0.078, a: 1}
+  bands:
+  - meters: 0
+    tint: {r: 0.25, g: 0.29, b: 0.33, a: 0}
+  - meters: 1
+    tint: {r: 0.24188, g: 0.28107998, b: 0.31992, a: 0.021012219}
+  - meters: 2
+    tint: {r: 0.23376, g: 0.27216, b: 0.30984002, a: 0.048273403}
+  - meters: 3
+    tint: {r: 0.22564, g: 0.26323998, b: 0.29976, a: 0.07852672}
+  - meters: 4
+    tint: {r: 0.21752, g: 0.25432, b: 0.28968, a: 0.11090316}
+  - meters: 5
+    tint: {r: 0.2094, g: 0.2454, b: 0.27960002, a: 0.14495592}
+  - meters: 6
+    tint: {r: 0.20128, g: 0.23648, b: 0.26952, a: 0.18040703}
+  - meters: 7
+    tint: {r: 0.19316, g: 0.22756, b: 0.25944, a: 0.2170649}
+  - meters: 8
+    tint: {r: 0.18504, g: 0.21864, b: 0.24936001, a: 0.25478858}
+  - meters: 9
+    tint: {r: 0.17692, g: 0.20971999, b: 0.23928, a: 0.29346952}
+  - meters: 10
+    tint: {r: 0.1688, g: 0.2008, b: 0.2292, a: 0.33302128}
+  - meters: 11
+    tint: {r: 0.16068, g: 0.19188, b: 0.21912001, a: 0.37337324}
+  - meters: 12
+    tint: {r: 0.15256, g: 0.18296, b: 0.20904002, a: 0.41446653}
+  - meters: 13
+    tint: {r: 0.14444001, g: 0.17404, b: 0.19896, a: 0.45625114}
+  - meters: 14
+    tint: {r: 0.13632, g: 0.16511999, b: 0.18888001, a: 0.49868423}
+  - meters: 15
+    tint: {r: 0.1282, g: 0.15619999, b: 0.1788, a: 0.54172826}
+  - meters: 16
+    tint: {r: 0.12008, g: 0.14728001, b: 0.16872, a: 0.58535045}
+  - meters: 17
+    tint: {r: 0.111959994, g: 0.13836, b: 0.15864, a: 0.62952167}
+  - meters: 18
+    tint: {r: 0.10383999, g: 0.12944, b: 0.14856, a: 0.6742159}
+  - meters: 19
+    tint: {r: 0.09572, g: 0.12052, b: 0.13848001, a: 0.7194097}
+  - meters: 20
+    tint: {r: 0.08759999, g: 0.1116, b: 0.1284, a: 0.765082}
+  - meters: 21
+    tint: {r: 0.07948001, g: 0.102680005, b: 0.11832001, a: 0.81121343}
+  - meters: 22
+    tint: {r: 0.07136, g: 0.09376, b: 0.10824, a: 0.8577865}
+  - meters: 23
+    tint: {r: 0.06323999, g: 0.08484, b: 0.09816, a: 0.90478504}
+  - meters: 24
+    tint: {r: 0.055120002, g: 0.07592001, b: 0.088080004, a: 0.95219404}
+  - meters: 25
+    tint: {r: 0.047, g: 0.067, b: 0.078, a: 1}

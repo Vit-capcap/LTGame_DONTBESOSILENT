@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d97301266f4949d2aeffb2651c3644e3, type: 3}
+  m_Name: ItemSupportCharaters
+  m_EditorClassIdentifier: 
+  items:
+  - id: flashlight
+    label: "\u0110\xE8n pin"
+    prefab: {fileID: 919132149155446097, guid: 5bc77690da22fe04ea74710055c7eea8, type: 3}
+    icon: {fileID: 21300000, guid: 0a241dbf22157cd4d9d11af3793e2044, type: 3}
+    materialOverride: {fileID: 0}
+    color: {r: 0.85, g: 0.67, b: 0.3, a: 1}
+    tintPrefab: 0
+    size: 1
+    overrideHeight: 0
+    heightOffset: 0
+    count: 3
+  - id: phone
+    label: "\u0110i\u1EC7n tho\u1EA1i"
+    prefab: {fileID: 919132149155446097, guid: ae49b5576d13af54a968a11941401c4f, type: 3}
+    icon: {fileID: 21300000, guid: 105cf581dffacc24e8e040574a2277d6, type: 3}
+    materialOverride: {fileID: 0}
+    color: {r: 0.85, g: 0.67, b: 0.3, a: 1}
+    tintPrefab: 0
+    size: 0.04
+    overrideHeight: 0
+    heightOffset: 0
+    count: 1
+  - id: stick
+    label: "G\u1EADy"
+    prefab: {fileID: 919132149155446097, guid: db233839c1c50404db22f8dc651c24a2, type: 3}
+    icon: {fileID: 21300000, guid: 36d088c1ec7382246b5c2144b3169ff0, type: 3}
+    materialOverride: {fileID: 0}
+    color: {r: 0.85, g: 0.67, b: 0.3, a: 1}
+    tintPrefab: 0
+    size: 1
+    overrideHeight: 0
+    heightOffset: 0
+    count: 2
+  - id: slippers
+    label: "D\xE9p"
+    prefab: {fileID: 919132149155446097, guid: bc5973c607f1c054491e62ee48a918e1, type: 3}
+    icon: {fileID: 21300000, guid: c3c737019120f2045b3b08f12ea0f96a, type: 3}
+    materialOverride: {fileID: 0}
+    color: {r: 0.85, g: 0.67, b: 0.3, a: 1}
+    tintPrefab: 0
+    size: 1.2
+    overrideHeight: 0
+    heightOffset: 0
+    count: 1
+  - id: map
+    label: "B\u1EA3n \u0111\u1ED3"
+    prefab: {fileID: 919132149155446097, guid: 964006deda61b6042a309a9709b6e403, type: 3}
+    icon: {fileID: 21300000, guid: f8c0710f1d40adf48af6406848365e0d, type: 3}
+    materialOverride: {fileID: 0}
+    color: {r: 0.85, g: 0.67, b: 0.3, a: 1}
+    tintPrefab: 0
+    size: 0.1
+    overrideHeight: 0
+    heightOffset: 0
+    count: 1
+  - id: stone
+    label: "\u0110\xE1 n\xE9m"
+    prefab: {fileID: 919132149155446097, guid: cecb93505ab0b0b419244fab28fb1de4, type: 3}
+    icon: {fileID: 21300000, guid: d16d9de369b3ae345aeb701cb288760d, type: 3}
+    materialOverride: {fileID: 0}
+    color: {r: 0.85, g: 0.67, b: 0.3, a: 1}
+    tintPrefab: 0
+    size: 0.3
+    overrideHeight: 0
+    heightOffset: 0
+    count: 2
+  - id: coin
+    label: "V\xE0ng"
+    prefab: {fileID: 919132149155446097, guid: 54798edee355e7c4da5a7a58a7057eea, type: 3}
+    icon: {fileID: 21300000, guid: 0e34901adf9a58b45afecdc9b24aac00, type: 3}
+    materialOverride: {fileID: 0}
+    color: {r: 0.85, g: 0.67, b: 0.3, a: 1}
+    tintPrefab: 0
+    size: 11
+    overrideHeight: 0
+    heightOffset: 0
+    count: 20

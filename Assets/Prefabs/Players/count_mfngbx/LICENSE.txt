@@ -1,0 +1,9 @@
+Poly Molly Free License (short version)
+
+Count · made with Poly Molly (https://polymolly.dev)
+
+- Free to use in your games, apps, videos and renders, commercial projects too.
+- No credit needed.
+- Do not resell or redistribute these files as they are, put them in asset stores or marketplaces, or use them to train AI.
+
+This is a summary. The full license: https://polymolly.dev/license

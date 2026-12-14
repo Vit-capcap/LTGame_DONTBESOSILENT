@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dbba8a8ad23435096370edb5e39cd13, type: 3}
+  m_Name: Map002MaterialCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Map002MaterialCatalog
+  materials:
+  - {fileID: 2100000, guid: 605e6033f57a4073ba185295dfaa0d30, type: 2}
+  - {fileID: 2100000, guid: 234a23b02f454d4399196109061748a8, type: 2}
+  - {fileID: 2100000, guid: cee79f0a666446778d2bcf4e8279df7d, type: 2}
+  - {fileID: 2100000, guid: aa46eaf8e3804ea19e7956a1fa29c53b, type: 2}
+  - {fileID: 2100000, guid: ad028144814040b1a672f18a65d66144, type: 2}
+  - {fileID: 2100000, guid: ea6977d9ad404a5f98fcc70640c21030, type: 2}
+  - {fileID: 2100000, guid: 194332cd227740d7949e5208449c097c, type: 2}
+  - {fileID: 2100000, guid: 895de0d335692bf4b9b54690d3b7586d, type: 2}
+  - {fileID: 2100000, guid: f207dc02462c4174d85cdd4ca61abb01, type: 2}
