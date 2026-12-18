@@ -371,7 +371,7 @@ namespace PressurePump.Rooms
             mic.interactable = available && !busy && state?.phase == "waiting";
             Caption(mic, voice?.LobbyMicEnabled == true ? "Tắt mic" : "Bật mic");
             voiceStatus.text = available
-                ? voice.Status + "\nMic tự mở khi vào trận."
+                ? voice.Status + "\nMic tự mở trong trận. F4 để kiểm tra."
                 : "Chưa cấu hình thoại Vivox.";
             bool waiting = state?.phase == "waiting";
             var local = Array.Find(state?.players ?? Array.Empty<RoomMember>(),
