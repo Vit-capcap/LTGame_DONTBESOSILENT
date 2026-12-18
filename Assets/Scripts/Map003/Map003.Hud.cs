@@ -68,7 +68,7 @@ public partial class Map003
             objective=PumpRunning?(ExitOpen?"Cửa thoát đã mở":"Trạm đã nhận đủ ba chìa"):null,
             note=soloHudStatus??guidance,
             heldCaption=viewPlayer!=null&&items.SoloHeldKind(viewPlayer) is string kind
-                ?"Đang cầm · "+(items.Find(kind)?.label??kind):"Tay trống",
+                ?"Đang cầm · "+items.ItemName(kind):"Tay trống",
             ended=SoloRoundEnded,
             resultText=(Escaped?"ĐÃ THOÁT":SoloDefeated?"ĐÃ CHẾT":"HẾT GIỜ")+"\n\n"+
                 (mission!=null?(found?"Nhiệm vụ phụ hoàn thành":"Nhiệm vụ phụ chưa hoàn thành"):""),

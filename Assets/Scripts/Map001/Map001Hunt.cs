@@ -366,8 +366,11 @@ namespace PressurePump.MapOne
             foreach(var agent in agents)
             {
                 var spec=agent.slot.type;
-                if(!Listens(spec)||impact.noise<spec.noiseThreshold||
-                    stage.MonsterExitProtected(at)) continue;
+                float threshold = voice ? RoomVoice.Map001VoiceThreshold : spec.noiseThreshold;
+                if (!Listens(spec) || impact.noise < threshold || stage.MonsterExitProtected(at)) continue;
+                if (voice && (spec.hearingRange <= 0f ||
+                    (at - agent.Actor.position).sqrMagnitude > spec.hearingRange * spec.hearingRange))
+                    continue;
                 if (agent.targetId != null)
                 {
                     if (voice && agent.targetId == impact.player)
@@ -380,8 +383,11 @@ namespace PressurePump.MapOne
                     continue;
                 }
                 string sourceId = impact.kind == "throw" ? "#ném-" + impact.sequence : impact.player;
-                if (agent.heardId != null && Time.time < agent.soundRetryUntil &&
-                    (sourceId == agent.heardId || Time.time < agent.routeAt ||
+                bool investigating = agent.heardId != null && Time.time < agent.soundRetryUntil;
+                bool sameSource = investigating && sourceId == agent.heardId;
+                if (sameSource && !voice) continue;
+                if (investigating && !sameSource &&
+                    (Time.time < agent.routeAt ||
                      (at - agent.Actor.position).sqrMagnitude >= (agent.soundPosition - agent.Actor.position).sqrMagnitude))
                     continue;
                 agent.heardId=sourceId;
@@ -395,9 +401,12 @@ namespace PressurePump.MapOne
                 agent.voicePriorityUntil=voice?agent.soundRetryUntil:0f;
                 agent.voiceSpeaker=voice?impact.player:null;
                 agent.impactPriorityUntil=Time.time+.9f;
-                agent.nextSoundUpdate=Time.time;
-                agent.soundApproach = null;
-                ResetRoute(agent);
+                if (!sameSource)
+                {
+                    agent.nextSoundUpdate=Time.time;
+                    agent.soundApproach = null;
+                    ResetRoute(agent);
+                }
                 heardCount++;
             }
             if (voice && debugVoiceNoise)

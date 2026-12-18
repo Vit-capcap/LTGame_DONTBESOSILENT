@@ -1,61 +1,24 @@
-using System.Linq;
-using PressurePump.Rooms;
 using PressurePump.Player;
+using PressurePump.Rooms;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace PressurePump.MapTwo
 {
-    [DisallowMultipleComponent]
-    public sealed class Map002HeldView : MonoBehaviour
+    // Adapter giữ GUID của component và cách tạo mô hình riêng của map.
+    public sealed class Map002HeldView : SharedHeldItemView
     {
-        private Transform display;
-        private string shownId;
-        private bool shownChest;
-
-        private void LateUpdate()
+        internal void Show(Map002Stage stage, RoomItem item)
         {
-            AnimationPlayer.Local?.AnimateHeldItem(display, new Vector3(.11f, -.19f, .62f), Quaternion.identity);
-        }
-
-        internal void Show(Map002Stage stage,RoomItem item)
-        {
-            if (item == null && display != null && AnimationPlayer.Local?.ShowingRelease == true) return;
-            if(item?.id==shownId&&(item==null||item.chest==shownChest)) return;
-            shownId=item?.id;
-            shownChest=item?.chest==true;
-            if(display!=null)
+            ShowVisual(stage != null ? item?.id : null, item?.chest == true ? 1 : 0, (stage, item), static (display, data) =>
             {
-                display.gameObject.SetActive(false);
-                Destroy(display.gameObject);
-                display=null;
-            }
-            if(item==null||stage==null) return;
-
-            display=Map002Stage.Group(transform,"Vật phẩm đang cầm");
-            display.localPosition=new Vector3(.11f,-.19f,.62f);
-            var model=Map002Stage.Group(display,"Mô hình trên tay");
-            stage.Items.CreatePickupVisual(stage,model,item);
-            foreach(var marker in model.GetComponentsInChildren<SpriteRenderer>())
-                marker.transform.localRotation=Quaternion.identity;
-            foreach(var label in model.GetComponentsInChildren<TextMesh>())
-                label.transform.localRotation=Quaternion.identity;
-            foreach(var light in model.GetComponentsInChildren<Light>(true)) light.enabled=false;
-            foreach(var camera in model.GetComponentsInChildren<Camera>(true)) camera.enabled=false;
-            foreach(var audio in model.GetComponentsInChildren<AudioSource>(true)) audio.enabled=false;
-            foreach(var listener in model.GetComponentsInChildren<AudioListener>(true)) listener.enabled=false;
-            var renderers=model.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).ToArray();
-            if(renderers.Length==0) return;
-            Bounds bounds=renderers[0].bounds;
-            foreach(var renderer in renderers)
-            {
-                bounds.Encapsulate(renderer.bounds);
-                renderer.shadowCastingMode=ShadowCastingMode.Off;
-            }
-            Vector3 center=model.InverseTransformPoint(bounds.center);
-            float size=Mathf.Max(.01f,bounds.size.x,bounds.size.y,bounds.size.z);
-            model.localScale=Vector3.one*(.26f/size);
-            model.localPosition=-center*model.localScale.x;
+                var model = Map002Stage.Group(display, "Mô hình trên tay");
+                data.stage.Items.CreatePickupVisual(data.stage, model, data.item);
+                foreach (var marker in model.GetComponentsInChildren<SpriteRenderer>())
+                    marker.transform.localRotation = Quaternion.identity;
+                foreach (var label in model.GetComponentsInChildren<TextMesh>())
+                    label.transform.localRotation = Quaternion.identity;
+                return model;
+            });
         }
     }
 }

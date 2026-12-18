@@ -24,14 +24,7 @@ public partial class Map003
 
     private void RefreshRoomProp(Map003RoomPropLighting prop, bool force)
     {
-        bool inRoom = prop.FixedRoom;
-        if (!inRoom && rooms != null)
-            foreach (var room in rooms)
-                if (room != null && room.Contains(prop.transform.position))
-                {
-                    inRoom = true;
-                    break;
-                }
+        bool inRoom = prop.FixedRoom || IsVisionDarkRoom(prop.RoomPosition);
 
         var lamp = Application.isPlaying && playerLamp != null && playerLamp.isActiveAndEnabled && playerLamp.intensity > 0f
             ? playerLamp : null;

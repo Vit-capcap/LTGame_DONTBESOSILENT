@@ -86,6 +86,27 @@ namespace PressurePump.Rooms
         public static RoomVector Vec(Vector3 v) => new RoomVector(v.x,v.y,v.z);
         public static Vector3 Vec(RoomVector v) => v == null ? Vector3.zero : new Vector3(v.x,v.y,v.z);
 
+        internal static IEnumerator SendRoundOrder(RoomOrder order, Func<RoomOrder> snapshot,
+            Func<bool> closing, Action<string> done)
+        {
+            string error = null;
+            if (snapshot != null)
+            {
+                string room = State?.code;
+                long response = 0;
+                yield return Send(snapshot(), message => error = message, code => response = code);
+                if (error != null && response is (0 or 502 or 503 or 504) && CanRetry())
+                {
+                    yield return new WaitForSecondsRealtime(.35f);
+                    if (CanRetry()) yield return Send(snapshot(), message => error = message);
+                }
+
+                bool CanRetry() => !closing() && room != null && State?.code == room && IsPlaying;
+            }
+            if (error == null) yield return Send(order, message => error = message);
+            done(error);
+        }
+
         public static IEnumerator Send(RoomOrder order, Action<string> done, Action<long> status = null)
         {
             order.code ??= State?.code;

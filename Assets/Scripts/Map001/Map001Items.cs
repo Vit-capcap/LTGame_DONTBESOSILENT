@@ -55,7 +55,7 @@ namespace PressurePump.MapOne
                 item.count = DefaultCount(id);
             return item;
         }
-        public string ItemLabel(string id)=>Get(id)?.label??id;
+        public string ItemLabel(string id) => SharedMapItems.PickupName(id, Get(id)?.label ?? id);
         // UseMapDefaults enables mission items in Map001. The catalog can explicitly disable them.
         internal bool TaskItemsEnabled => SharedMapItems.TaskEnabled(true);
 

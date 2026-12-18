@@ -5,8 +5,6 @@ using UnityEngine;
 public partial class Map003Items
 {
     [Header("Hiển thị vật phẩm trên sàn")]
-    [SerializeField, Tooltip("Hiện hộp tạm khi vật phẩm không có prefab hoặc ảnh.")]
-    private bool showPlaceholderBoxes;
     [SerializeField, Range(0f, SharedMapItems.PickupLabelDistance)]
     private float pickupLabelRange = SharedMapItems.PickupLabelDistance;
     [SerializeField] private Color pickupLabelColor = new Color(.75f, 1f, .87f);
@@ -17,9 +15,7 @@ public partial class Map003Items
     private Transform CreateGroundPickup(RoomItem item, Transform parent, Vector3 floor, Map003 owner, bool preview)
     {
         var entry = Find(item.kind, item.keyIndex);
-        string name = item.chest ? $"Rương {item.keyIndex:00}" :
-            item.kind == "key" ? KeyNameFor(item.keyIndex) :
-            SharedMapItems.DisplayName(item, entry?.label ?? item.kind);
+        string name = item.chest ? $"Rương {item.keyIndex:00}" : ItemName(item.kind, item.keyIndex);
 
         var anchor = new GameObject(name).transform;
         anchor.SetParent(parent, false);
@@ -60,7 +56,16 @@ public partial class Map003Items
         if (owner.MapView != null)
         {
             int visibleLayers = owner.MapView.cullingMask;
-            int pickupLayer = (visibleLayers & 1) != 0 ? 0 : parent.gameObject.layer;
+            int pickupLayer = parent.gameObject.layer;
+            if ((visibleLayers & (1 << pickupLayer)) == 0)
+            {
+                for (int layer = 0; layer < 32; layer++)
+                {
+                    if ((visibleLayers & (1 << layer)) == 0) continue;
+                    pickupLayer = layer;
+                    break;
+                }
+            }
             foreach (var renderer in anchor.GetComponentsInChildren<Renderer>(true))
                 if ((visibleLayers & (1 << renderer.gameObject.layer)) == 0)
                     renderer.gameObject.layer = pickupLayer;
@@ -71,6 +76,7 @@ public partial class Map003Items
     private void CreateGroundFallback(RoomItem item, RoundContent.Item entry, Transform parent, float scale)
     {
         Color color = entry?.color ?? Color.white;
+        color.a = 1f;
         if (!item.chest && (item.kind == "key" || item.kind == "coin"))
         {
             AddBuiltIn();
@@ -91,8 +97,6 @@ public partial class Map003Items
             AddBuiltIn();
             return;
         }
-        if (!showPlaceholderBoxes) return;
-
         var box = Primitive(PrimitiveType.Cube, parent, item.chest ? "Rương" : "Hộp vật phẩm", "Support");
         var size = (item.chest ? new Vector3(.8f, .46f, .62f) : new Vector3(.44f, .24f, .32f)) * scale;
         box.transform.localScale = size;

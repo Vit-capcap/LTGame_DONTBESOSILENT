@@ -1,3 +1,4 @@
+using PressurePump.Player;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -371,12 +372,7 @@ namespace PressurePump.MapTwo
 
         private void DrawControls()
         {
-            ControlRow("W/S - Đi tới / đi lùi chậm","A/D - Sang trái / phải");
-            ControlRow("C - Bò / đứng","X - Ngồi / đứng");
-            ControlRow("E - Chạy nhanh","Q - Nhảy");
-            ControlRow("M - Nhặt vật phẩm","N - Bỏ vật phẩm");
-            ControlRow("F - Dùng món đang cầm","R - Lắp chìa vào trạm");
-            ControlRow("Z - Cất món vào túi","");
+            foreach (var row in SharedPlayerInput.GameplayRows()) ControlRow(row.left, row.right);
             Row("Cầm gậy để đập hoặc cầm đá để ném bằng phím F.",teal);
             ControlRow("Chuột phải - Giữ để xoay nhìn","Chuột trái - Bấm các nút HUD");
             Row("Các thao tác còn lại đều được thực hiện qua con trỏ chuột",teal);
@@ -462,34 +458,18 @@ namespace PressurePump.MapTwo
             SharedMapItems.DisplayName(item, stage.ItemLabel(item.kind));
         private void Row(string value,Color tint,float height=32) =>
             Label(rows,"Dòng",0,1,0,0,621,height,value,17,tint).gameObject.AddComponent<LayoutElement>().preferredHeight=height;
-        private Button Button(Transform parent,string word,float ax,float ay,float x,float y,float w,float h,Action action)
-        {
-            var node=Rect(parent,word,ax,ay,x,y,w,h);
-            var image=node.gameObject.AddComponent<Image>(); image.color=new Color(.13f,.26f,.27f);
-            var button=node.gameObject.AddComponent<Button>(); button.targetGraphic=image;
-            button.navigation=new global::UnityEngine.UI.Navigation { mode = global::UnityEngine.UI.Navigation.Mode.None };
-            button.onClick.AddListener(()=>{ if(Cursor.lockState!=CursorLockMode.Locked) action(); });
-            Label(node,"Chữ",.5f,.5f,0,0,w-9,h,word,16,text,true,TextAnchor.MiddleCenter);
-            return button;
-        }
-        private Text Label(Transform parent,string name,float ax,float ay,float x,float y,float w,float h,string value,int size,
-            Color tint,bool bold=false,TextAnchor alignment=TextAnchor.MiddleLeft)
-        {
-            var label=Rect(parent,name,ax,ay,x,y,w,h).gameObject.AddComponent<Text>();
-            label.text=value; label.font=font;label.fontSize=size;label.supportRichText=false;
-            label.color=tint;label.alignment=alignment;label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
-            label.raycastTarget=false;
-            return label;
-        }
-        private RectTransform Card(Transform parent,string name,float ax,float ay,float x,float y,float w,float h)
-        {
-            var node=Rect(parent,name,ax,ay,x,y,w,h);node.gameObject.AddComponent<Image>().color=panel;return node;
-        }
-        private static RectTransform Rect(Transform parent,string name,float ax,float ay,float x,float y,float w,float h)
-        {
-            var node=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
-            node.SetParent(parent,false);node.anchorMin=node.anchorMax=node.pivot=new Vector2(ax,ay);
-            node.sizeDelta=new Vector2(w,h);node.anchoredPosition=new Vector2(x,y);return node;
-        }
+        private Button Button(Transform parent, string word, float ax, float ay, float x, float y, float w, float h, Action action) =>
+            RoundHudUi.Button(font, text, parent, word, ax, ay, x, y, w, h, action);
+
+        private Text Label(Transform parent, string name, float ax, float ay, float x, float y, float w, float h,
+            string value, int size, Color tint, bool bold = false, TextAnchor alignment = TextAnchor.MiddleLeft) =>
+            RoundHudUi.Label(font, parent, name, ax, ay, x, y, w, h, value, size, tint, bold, alignment);
+
+        private RectTransform Card(Transform parent, string name, float ax, float ay, float x, float y, float w, float h) =>
+            RoundHudUi.Card(panel, parent, name, ax, ay, x, y, w, h);
+
+        private static RectTransform Rect(Transform parent, string name, float ax, float ay, float x, float y, float w, float h) =>
+            RoundHudUi.Rect(parent, name, ax, ay, x, y, w, h);
+
     }
 }

@@ -20,7 +20,7 @@ MonoBehaviour:
   targetedColor: {r: 1, g: 0.16, b: 0.17, a: 1}
   downColor: {r: 1, g: 0.65, b: 0.18, a: 1}
   allowPhoneChat: 1
-  slippersSpeedPercent: 45
+  slippersSpeedPercent: 50
   stoneDistance: 40
   stoneArcHeight: 1.5
   stickReach: 2.2

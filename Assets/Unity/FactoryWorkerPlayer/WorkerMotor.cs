@@ -31,7 +31,6 @@ namespace PressurePump.Player
         private Stance stance;
         private bool prone, airborne, moving, running, downWasSet, sitting;
         private float yaw, pitch = 10, vertical, jumpStartUntil, actionUntil;
-        private const float JumpCooldown = 1.5f;
         private float nextJumpTime;
 
         public float MoveMultiplier { get; set; } = 1f;
@@ -75,10 +74,10 @@ namespace PressurePump.Player
             crawlSpeed=movement.crawlSpeed;
             jumpHeight=movement.jumpHeight;
             gravity=movement.gravity;
-            standHeight=profile.StandHeight;
-            crouchHeight=profile.CrouchHeight;
-            if (profile.TryGetComponent<global::Map003Player>(out var player)) proneHeight = player.crawlHeight;
-            sensitivity=profile.MouseSensitivity;
+            standHeight = movement.standHeight;
+            crouchHeight = movement.crouchHeight;
+            proneHeight = movement.crawlHeight;
+            sensitivity = movement.mouseSensitivity;
         }
 
         public void UseFirstPerson()
@@ -141,7 +140,7 @@ namespace PressurePump.Player
                 Time.time >= actionUntil && Time.time >= nextJumpTime;
             if (jump)
             {
-                nextJumpTime = Time.time + JumpCooldown;
+                nextJumpTime = Time.time + PlayerMovementCharaters.Current.jumpCooldown;
                 vertical = Mathf.Sqrt(2f * gravity * jumpHeight * Mathf.Max(0f, JumpHeightMultiplier));
                 airborne = true;
                 jumpStartUntil = Time.time + Mathf.Clamp(animationDriver?.Length("jump_start") ?? 0f, 0.08f, 0.24f);
@@ -326,19 +325,6 @@ namespace PressurePump.Player
                 frame.toggleSit = keyboard.xKey.wasPressedThisFrame;
                 frame.gesture = keyboard.fKey.wasPressedThisFrame ? "pick_up" :
                     keyboard.qKey.wasPressedThisFrame ? "wave" : null;
-                if (map003Controls!=null)
-                {
-                    var keys=map003Controls;
-                    frame.move=new Vector2(Axis(keys.Held(keys.right),keys.Held(keys.left)),
-                        Axis(keys.Held(keys.forward),keys.Held(keys.backward)));
-                    frame.run=keys.Held(keys.run);
-                    frame.crouch=keyboard.leftCtrlKey.isPressed;
-                    frame.toggleProne=keys.Pressed(keys.crawl);
-                    frame.toggleSit=keys.Pressed(keys.sit);
-                    frame.jump=keys.Pressed(keys.jump);
-                    frame.interact=keys.Pressed(keys.interact);
-                    frame.gesture=keys.Pressed(keys.pickup)?"pick_up":null;
-                }
             }
             if (mouse != null)
             {
@@ -362,6 +348,18 @@ namespace PressurePump.Player
             frame.gesture = Input.GetKeyDown(KeyCode.F) ? "pick_up" :
                 Input.GetKeyDown(KeyCode.Q) ? "wave" : null;
 #endif
+            if (map003Controls != null)
+            {
+                var keys = SharedPlayerInput.Bindings;
+                frame.move = new Vector2(Axis(SharedPlayerInput.Held(keys.right), SharedPlayerInput.Held(keys.left)),
+                    Axis(SharedPlayerInput.Held(keys.forward), SharedPlayerInput.Held(keys.backward)));
+                frame.run = SharedPlayerInput.Held(keys.run);
+                frame.toggleProne = SharedPlayerInput.Down(keys.crawl);
+                frame.toggleSit = SharedPlayerInput.Down(keys.sit);
+                frame.jump = SharedPlayerInput.Down(keys.jump);
+                frame.interact = SharedPlayerInput.Down(keys.interact);
+                frame.gesture = SharedPlayerInput.Down(keys.pickup) ? "pick_up" : null;
+            }
             return frame;
         }
 

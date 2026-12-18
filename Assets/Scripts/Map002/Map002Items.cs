@@ -61,7 +61,7 @@ namespace PressurePump.MapTwo
             }
             return item;
         }
-        public string ItemLabel(string id)=>Get(id)?.label??id;
+        public string ItemLabel(string id) => SharedMapItems.PickupName(id, Get(id)?.label ?? id);
 
         internal Vector3 VisualPosition(Map002Stage stage,PressurePump.Rooms.RoomItem item)
         {

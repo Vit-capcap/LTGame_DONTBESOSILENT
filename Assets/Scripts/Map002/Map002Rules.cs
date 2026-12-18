@@ -16,21 +16,6 @@ namespace PressurePump.MapTwo
         public GameObject fallbackPlayerPrefab;
         public Map002Avatar.MotionClip[] defaultClips;
         public Map002Avatar.OutfitClips[] outfitClips;
-        [Header("Điều khiển riêng Map002")]
-        [HideInInspector] public float walkSpeed=3.4f;
-        [HideInInspector] public float backwardSpeed;
-        [HideInInspector] public float runSpeed=6.1f;
-        [HideInInspector] public float crawlSpeed=1.05f;
-        [Min(.01f)] public float mouseSensitivity=.14f;
-        [SerializeField, HideInInspector] private float reverseMultiplier=.55f;
-        [HideInInspector] public float waterSpeedMultiplier=.82f;
-        internal float BackwardSpeed => backwardSpeed>0?backwardSpeed:walkSpeed*reverseMultiplier;
-        [HideInInspector] public float jumpHeight=1.15f;
-        [HideInInspector] public float gravity=22;
-        [HideInInspector] public float slippersMultiplier=1.32f;
-        [HideInInspector] public float flashlightRange=21;
-        [HideInInspector] public float flashlightPower=7;
-        [HideInInspector] public Color flashlightColor=new Color(.76f,.9f,1);
         [Header("Chơi trực tiếp trong Unity")]
         public bool quickSoloInEditor = true;
         [Min(60)] public int soloSeconds=1200;

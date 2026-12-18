@@ -1,35 +1,54 @@
-using System.Linq;
+using PressurePump.Player;
 using UnityEngine;
 #if PRESSURE_PUMP_VIVOX
 using System;
+using System.Linq;
+using System.Threading.Tasks;
+using PressurePump.Auth;
+using PressurePump.MapOne;
+using PressurePump.MapTwo;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Vivox;
+using UnityEngine.SceneManagement;
 #endif
 
 namespace PressurePump.Rooms
 {
+    [DefaultExecutionOrder(100)]
     public sealed class RoomVoice : MonoBehaviour
     {
         public static RoomVoice Current { get; private set; }
-        private bool lobbyMic;
-        public bool Consent => RoomFlow.State?.phase == "playing" ||
-            (RoomFlow.State?.phase == "waiting" && lobbyMic);
-        public bool Ready { get; private set; }
+        internal const float Map001VoiceThreshold = .20f;
+        internal const float Map002VoiceThreshold = .50f;
+
+        private bool lobbyMicEnabled, showMeter;
+        public bool LobbyMicEnabled => lobbyMicEnabled;
         public string Status { get; private set; } = "Mic chưa bật.";
+
 #if PRESSURE_PUMP_VIVOX
         public bool Available => true;
+        public bool Transmitting { get; private set; }
+        internal float SpeechNoise => Transmitting && readyChannel != null && readyChannel == wantedChannel &&
+            Time.unscaledTime < speechUntil ? speechNoise : 0f;
+
         private const string PositionalSuffix = "-nearby";
+        private const float SampleInterval = .1f;
+        private const float FullNoiseEnergy = .10f;
+        private const float SpeechHold = .70f;
         private static readonly Channel3DProperties MatchRange =
             new Channel3DProperties(50, 3, 1f, AudioFadeModel.LinearByDistance);
-        private bool working, initialized, transmitting;
-        private string joined;
-        private VivoxParticipant self;
-        private float nextRetry, nextPosition;
-        private int accountRevision = -1;
-        private string wantedChannel;
+
+        private bool working, initialized, hasSpeech;
+        private string joined, readyChannel, wantedChannel;
+        private float nextRetry, nextSample, rawEnergy, speechNoise, speechUntil;
+        private float measureUntil, measuredSum, measuredPeak;
+        private int accountRevision = -1, measuredSamples;
+        private Component roundController;
 #else
         public bool Available => false;
+        public bool Transmitting => false;
+        internal float SpeechNoise => 0f;
 #endif
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -42,183 +61,295 @@ namespace PressurePump.Rooms
 
         public void Toggle()
         {
-            if (!Available)
-            {
-                Status = "Mic cần Vivox và define PRESSURE_PUMP_VIVOX.";
-                return;
-            }
-
-            if (RoomFlow.State?.phase == "playing")
-            {
-                if (Ready) Status = "Mic đang bật trong trận.";
-                return;
-            }
-            if (RoomFlow.State?.phase != "waiting") return;
-
-            lobbyMic = !lobbyMic;
-            Ready = false;
+            if (!Available || RoomFlow.State?.phase != "waiting") return;
+            lobbyMicEnabled = !lobbyMicEnabled;
 #if PRESSURE_PUMP_VIVOX
-            if (!lobbyMic) SetTransmission(false);
+            if (!lobbyMicEnabled) SetTransmission(false);
 #endif
-            Status = lobbyMic ? "Đang kết nối mic…" : "Mic đã tắt trong Lobby.";
         }
 
-        private void Update()
+        private void LateUpdate()
         {
-#if PRESSURE_PUMP_VIVOX
-            int revision = PressurePump.Auth.AuthSession.Revision;
-            if (revision != accountRevision)
-            {
-                accountRevision = revision;
-                lobbyMic = false;
-                Ready = false;
-                SetTransmission(false);
-            }
-#endif
             var room = RoomFlow.State;
+            bool inRoom = room?.phase is "waiting" or "playing";
+            if (!inRoom) showMeter = false;
+            if (inRoom && SharedPlayerInput.Down(KeyCode.F4))
+            {
+                showMeter = !showMeter;
 #if PRESSURE_PUMP_VIVOX
-            var me = room?.players?.FirstOrDefault(player => player != null && player.id == RoomFlow.Me);
-            string target = DesiredChannel(room, me);
+                if (showMeter)
+                {
+                    measureUntil = Time.unscaledTime + 5f;
+                    measuredSamples = 0;
+                    measuredPeak = measuredSum = 0f;
+                }
+#endif
+            }
+
+#if PRESSURE_PUMP_VIVOX
+            if (accountRevision != AuthSession.Revision)
+            {
+                accountRevision = AuthSession.Revision;
+                lobbyMicEnabled = false;
+                SetTransmission(false);
+                readyChannel = null;
+            }
+
+            var local = LocalMember(room);
+            string target = DesiredChannel(room, local);
             if (target != wantedChannel)
             {
                 wantedChannel = target;
-                nextRetry = 0f;
+                nextRetry = nextSample = 0f;
                 SetTransmission(false);
-                Status = target != null ? "Đang kết nối mic…" : "Mic đã tắt.";
+                Status = target == null ? "Mic đã tắt." : "Đang kết nối thoại…";
             }
-            Ready = !working && joined != null && joined == target;
-            SetTransmission(Ready);
-            if (joined != target && !working && Time.unscaledTime >= nextRetry) Switch(target);
-            if (!Ready || room.phase != "playing") return;
+            if (working) return;
 
-            if (Time.unscaledTime >= nextPosition)
+            if (target == null)
             {
-                nextPosition = Time.unscaledTime + .2f;
-                UpdatePosition(room.map, me, joined);
-                if (me != null && !me.dead && !me.exited && self != null && self.SpeechDetected)
-                    ReportSpeech(room.map, Mathf.Clamp((float)self.AudioEnergy, .38f, 1f));
+                if (joined != null && Time.unscaledTime >= nextRetry) Switch(null);
+                return;
             }
+
+            var channels = initialized ? VivoxService.Instance.ActiveChannels : null;
+            if (readyChannel != target || channels == null || !channels.TryGetValue(target, out var participants))
+            {
+                readyChannel = null;
+                SetTransmission(false);
+                if (Time.unscaledTime >= nextRetry) Switch(target);
+                return;
+            }
+
+            float now = Time.unscaledTime;
+            bool playing = room.phase == "playing";
+            var (body, view) = playing ? FindPose(room.map) : (null, null);
+            bool shouldTransmit = playing ? body != null && view != null && !local.dead && !local.exited : lobbyMicEnabled;
+            if (!shouldTransmit) SetTransmission(false);
+
+            if (now >= nextSample)
+            {
+                nextSample = now + SampleInterval;
+                if (playing && view != null)
+                {
+                    Vector3 mouth = view.position;
+                    if (body != null && body.TryGetComponent<CharacterController>(out var controller))
+                    {
+                        mouth = body.position;
+                        mouth.y = controller.bounds.max.y - .12f;
+                    }
+                    VivoxService.Instance.Set3DPosition(mouth, view.position, view.forward, view.up, target);
+                }
+                SetTransmission(shouldTransmit);
+                SampleMicrophone(participants.FirstOrDefault(participant => participant.IsSelf), now);
+            }
+
+            Status = Transmitting ? "Mic đang mở." :
+                shouldTransmit ? "Đã kết nối thoại, đang mở mic…" :
+                playing ? "Đã kết nối thoại, đang chờ nhân vật." :
+                "Mic tắt. Bạn vẫn nghe được người cùng phòng.";
 #endif
         }
 
 #if PRESSURE_PUMP_VIVOX
-        private string DesiredChannel(RoomState room, RoomMember me)
+        private void SampleMicrophone(VivoxParticipant self, float now)
         {
-            if (room == null || me == null || string.IsNullOrEmpty(room.voice)) return null;
-            if (room.phase == "waiting" && lobbyMic) return "pp-" + room.voice;
-            if (room.phase == "playing")
-                return "pp-" + room.voice + PositionalSuffix;
-            return null;
+            hasSpeech = Transmitting && self?.SpeechDetected == true;
+            float energy = Transmitting && self != null ? (float)self.AudioEnergy : 0f;
+            rawEnergy = float.IsNaN(energy) ? 0f : Mathf.Clamp01(energy);
+            if (!hasSpeech) return;
+
+            // Vivox identifies speech. The game maps its 0–1 energy to gameplay noise.
+            // If a speech event arrives before energy, let a short confirmed phrase count.
+            speechNoise = rawEnergy > 0f
+                ? Mathf.Lerp(.20f, 1f, Mathf.Sqrt(Mathf.Clamp01(rawEnergy / FullNoiseEnergy)))
+                : .55f;
+            speechUntil = now + SpeechHold;
+
+            if (!showMeter || now >= measureUntil) return;
+            measuredSamples++;
+            measuredSum += speechNoise;
+            measuredPeak = Mathf.Max(measuredPeak, speechNoise);
         }
 
-        private void UpdatePosition(string map, RoomMember me, string channel)
+        private static RoomMember LocalMember(RoomState room) =>
+            room?.players?.FirstOrDefault(player => player != null && RoomFlow.IsMe(player.id));
+
+        private static string DesiredChannel(RoomState room, RoomMember local)
         {
-            if (me?.p == null) return;
-            Transform source = map switch
+            if (local == null || string.IsNullOrEmpty(room.voice)) return null;
+            return room.phase switch
             {
-                "Map001" => FindAnyObjectByType<PressurePump.MapOne.Map001Round>()?.VoiceSource,
-                "Map002" => FindAnyObjectByType<PressurePump.MapTwo.Map002Round>()?.VoiceSource,
+                "waiting" => "pp-" + room.voice,
+                "playing" => "pp-" + room.voice + PositionalSuffix,
                 _ => null
             };
-            if (source != null) transform.SetPositionAndRotation(source.position, source.rotation);
-            else transform.SetPositionAndRotation(RoomFlow.Vec(me.p), Quaternion.Euler(0f, me.yaw, 0f));
-            VivoxService.Instance.Set3DPosition(gameObject, channel);
         }
 
-        private static void ReportSpeech(string map, float energy)
+        private (Transform body, Transform view) FindPose(string map)
         {
-            if (map == "Map001")
-                FindAnyObjectByType<PressurePump.MapOne.Map001Round>()?.ReportVoiceActivity(energy);
-            else if (map == "Map002")
-                FindAnyObjectByType<PressurePump.MapTwo.Map002Round>()?.ReportVoiceActivity(energy);
+            var scene = SceneManager.GetActiveScene();
+            if (roundController == null || roundController.gameObject.scene != scene)
+            {
+                roundController = map switch
+                {
+                    "Map001" => FindAnyObjectByType<Map001Round>(),
+                    "Map002" => FindAnyObjectByType<Map002Round>(),
+                    "Map003" => FindAnyObjectByType<RoundWorld>(),
+                    _ => null
+                };
+            }
+            return roundController switch
+            {
+                Map001Round one => (one.VoiceSource, one.VoiceView),
+                Map002Round two => (two.VoiceSource, two.VoiceView),
+                RoundWorld three => (three.VoiceSource, three.VoiceView),
+                _ => (null, null)
+            };
+        }
+
+        private bool StillWanted(string channel, int revision)
+        {
+            var current = RoomFlow.State;
+            return this != null && AuthSession.Revision == revision &&
+                channel == DesiredChannel(current, LocalMember(current));
         }
 
         private async void Switch(string target)
         {
             working = true;
-            Ready = false;
+            readyChannel = null;
+            int revision = AuthSession.Revision;
+            string step = "Rời kênh cũ";
             try
             {
-                if (joined != null)
-                {
-                    SetTransmission(false);
+                SetTransmission(false);
+                if (initialized && joined != null && VivoxService.Instance.ActiveChannels.ContainsKey(joined))
                     await VivoxService.Instance.LeaveChannelAsync(joined);
-                    joined = null;
-                    self = null;
-                }
-                if (target == null)
+                joined = null;
+                if (target == null || !StillWanted(target, revision)) return;
+
+                Status = "Đang kết nối thoại…";
+                step = "Khởi tạo Unity Services";
+                if (UnityServices.State != ServicesInitializationState.Initialized)
+                    await UnityServices.InitializeAsync();
+                if (!StillWanted(target, revision)) return;
+
+                step = "Đăng nhập Unity Authentication";
+                // Separate saved UGS identities when two game accounts are tested on the same PC.
+                if (!Guid.TryParse(AuthSession.Current?.userId, out var userId))
+                    throw new InvalidOperationException("Không có ID tài khoản để kết nối mic.");
+                string profile = "pp_" + userId.ToString("N").Substring(0, 27);
+                var auth = AuthenticationService.Instance;
+                if (auth.Profile != profile)
                 {
-                    Status = "Mic đã tắt.";
-                    return;
+                    if (initialized && VivoxService.Instance.IsLoggedIn)
+                        await VivoxService.Instance.LogoutAsync();
+                    if (!StillWanted(target, revision)) return;
+                    if (auth.IsSignedIn) auth.SignOut();
+                    auth.SwitchProfile(profile);
                 }
+                if (!auth.IsSignedIn) await auth.SignInAnonymouslyAsync();
+                if (!StillWanted(target, revision)) return;
+
+                step = "Đăng nhập Vivox";
+                var voice = VivoxService.Instance;
                 if (!initialized)
                 {
-                    await UnityServices.InitializeAsync();
-                    if (!AuthenticationService.Instance.IsSignedIn)
-                        await AuthenticationService.Instance.SignInAnonymouslyAsync();
-                    await VivoxService.Instance.InitializeAsync();
-                    VivoxService.Instance.ParticipantAddedToChannel += ParticipantAdded;
+                    await voice.InitializeAsync();
                     initialized = true;
                 }
-                if (!VivoxService.Instance.IsLoggedIn)
-                    await VivoxService.Instance.LoginAsync(new LoginOptions
+                if (!voice.IsLoggedIn)
+                {
+                    await voice.LoginAsync(new LoginOptions
                     {
-                        DisplayName = PressurePump.Auth.AuthSession.Current?.displayName ?? "Người chơi"
+                        DisplayName = AuthSession.Current?.displayName ?? "Người chơi",
+                        ParticipantUpdateFrequency = ParticipantPropertyUpdateFrequency.FivePerSecond
                     });
-                VivoxService.Instance.MuteInputDevice();
-                transmitting = false;
+                }
 
-                var current = RoomFlow.State;
-                var local = current?.players?.FirstOrDefault(player => player != null && player.id == RoomFlow.Me);
-                if (target != DesiredChannel(current, local) ||
-                    accountRevision != PressurePump.Auth.AuthSession.Revision) return;
-
-                if (target.EndsWith(PositionalSuffix, StringComparison.Ordinal))
-                    await VivoxService.Instance.JoinPositionalChannelAsync(target, ChatCapability.AudioOnly, MatchRange);
-                else
-                    await VivoxService.Instance.JoinGroupChannelAsync(target, ChatCapability.AudioOnly);
+                SetTransmission(false);
+                if (!StillWanted(target, revision)) return;
+                step = "Vào kênh thoại";
                 joined = target;
-
-                current = RoomFlow.State;
-                local = current?.players?.FirstOrDefault(player => player != null && player.id == RoomFlow.Me);
-                if (target != DesiredChannel(current, local) ||
-                    accountRevision != PressurePump.Auth.AuthSession.Revision) return;
-
                 if (target.EndsWith(PositionalSuffix, StringComparison.Ordinal))
-                    UpdatePosition(current.map, local, target);
-                Status = current?.phase == "playing" ? "Mic đang bật trong trận." : "Mic phòng đang bật.";
+                    await voice.JoinPositionalChannelAsync(target, ChatCapability.AudioOnly, MatchRange);
+                else
+                    await voice.JoinGroupChannelAsync(target, ChatCapability.AudioOnly);
+
+                float deadline = Time.realtimeSinceStartup + 8f;
+                // Keep the join serialized so a late Lobby connection can be left
+                // before entering the match channel.
+                while (this != null && !voice.ActiveChannels.ContainsKey(target))
+                {
+                    if (Time.realtimeSinceStartup >= deadline)
+                        throw new TimeoutException("Vivox chưa xác nhận kênh.");
+                    await Task.Yield();
+                }
+                if (!StillWanted(target, revision)) return;
+
+                step = "Chọn kênh phát mic";
+                await voice.SetChannelTransmissionModeAsync(TransmissionMode.Single, target);
+                if (!StillWanted(target, revision)) return;
+
+                readyChannel = target;
+                nextSample = 0f;
             }
             catch (Exception error)
             {
                 nextRetry = Time.unscaledTime + 4f;
-                Status = "Mic kết nối thất bại. Kiểm tra Unity Services và quyền microphone.";
-                Debug.LogWarning($"Vivox: {error.GetType().Name}", this);
+                Status = $"{step} thất bại ({error.GetType().Name}).";
+                Debug.LogWarning($"[Vivox] {step}: {error.GetType().Name} - {error.Message}", this);
             }
             finally { working = false; }
         }
 
         private void SetTransmission(bool enabled)
         {
-            if (!initialized || transmitting == enabled) return;
-            if (enabled) VivoxService.Instance.UnmuteInputDevice();
-            else VivoxService.Instance.MuteInputDevice();
-            transmitting = enabled;
-        }
-
-        private void ParticipantAdded(VivoxParticipant participant)
-        {
-            if (participant.IsSelf) self = participant;
+            if (!enabled)
+            {
+                rawEnergy = speechUntil = 0f;
+                hasSpeech = false;
+            }
+            Transmitting = false;
+            if (!initialized || !VivoxService.Instance.IsLoggedIn) return;
+            var voice = VivoxService.Instance;
+            if (enabled && voice.IsInputDeviceMuted) voice.UnmuteInputDevice();
+            else if (!enabled && !voice.IsInputDeviceMuted) voice.MuteInputDevice();
+            Transmitting = enabled && !voice.IsInputDeviceMuted;
         }
 #endif
+
+        private void OnGUI()
+        {
+            if (!showMeter) return;
+            GUILayout.BeginArea(new Rect(12, 12, Mathf.Min(Screen.width - 24, 510), 124), GUI.skin.box);
+#if PRESSURE_PUMP_VIVOX
+            var room = RoomFlow.State;
+            GUILayout.Label($"{Status}  |  F4 để đóng");
+            GUILayout.Label($"Mic {rawEnergy:0.000}  |  Noise {SpeechNoise:0.00}  |  {(hasSpeech ? "Có tiếng nói" : "Chưa có tiếng nói")}");
+            if (Time.unscaledTime < measureUntil)
+                GUILayout.Label("Đang đo 5 giây. Hãy nói với âm lượng bình thường.");
+            else if (measuredSamples > 0)
+                GUILayout.Label($"Noise khi nói  |  Trung bình {measuredSum / measuredSamples:0.00}  |  Đỉnh {measuredPeak:0.00}");
+            else
+                GUILayout.Label("Chưa nhận được tiếng nói. Kiểm tra đầu vào hoặc trạng thái kết nối.");
+
+            if (room?.map is "Map001" or "Map002")
+            {
+                float threshold = room.map == "Map001" ? Map001VoiceThreshold : Map002VoiceThreshold;
+                GUILayout.Label($"Ngưỡng quái nghe mic {threshold:0.00}  |  Chỉ gửi khi đang trong trận");
+            }
+#else
+            GUILayout.Label("Bản game này chưa bật Vivox. Kiểm tra define PRESSURE_PUMP_VIVOX.  |  F4 để đóng");
+#endif
+            GUILayout.EndArea();
+        }
 
         private void OnDestroy()
         {
 #if PRESSURE_PUMP_VIVOX
-            if (initialized)
-            {
-                VivoxService.Instance.MuteInputDevice();
-                VivoxService.Instance.ParticipantAddedToChannel -= ParticipantAdded;
-            }
+            SetTransmission(false);
 #endif
             if (Current == this) Current = null;
         }

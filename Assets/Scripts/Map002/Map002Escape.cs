@@ -1,13 +1,12 @@
+using PressurePump.Player;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.InputSystem;
 
 [DisallowMultipleComponent]
 public class Map002Escape : MonoBehaviour
 {
     [SerializeField] private Transform player;
     [SerializeField] private Transform playerEye;
-    [SerializeField] private Key interactKey = Key.R;
     [SerializeField, Min(0.5f)] private float interactDistance = 1.8f;
     [SerializeField] private bool showObjective = true;
     [SerializeField] private UnityEvent onEscaped = new UnityEvent();
@@ -74,8 +73,7 @@ public class Map002Escape : MonoBehaviour
         if (map == null || player == null || escaped)
             return;
 
-        var keyboard = Keyboard.current;
-        if (keyboard != null && interactKey != Key.None && keyboard[interactKey].wasPressedThisFrame)
+        if (SharedPlayerInput.Down(SharedPlayerInput.Bindings.interact))
             TryUseStation();
 
         if (ExitOpen && IsNear(goal))
@@ -100,8 +98,8 @@ public class Map002Escape : MonoBehaviour
             ExitOpen ? "Cửa Bắc đã mở. Đi qua cửa để thoát." :
             $"Trạm A · Tây Bắc [{(activeA ? "X" : " ")}]     Trạm B · Đông Bắc [{(activeB ? "X" : " ")}]";
         string nearby = !activeA && IsNear(stationA) ? "A" : !activeB && IsNear(stationB) ? "B" : null;
-        if (nearby != null && interactKey != Key.None)
-            detail += $"     [{interactKey}] Dùng trạm {nearby}";
+        if (nearby != null && SharedPlayerInput.Bindings.interact != KeyCode.None)
+            detail += $"     [{SharedPlayerInput.Caption(SharedPlayerInput.Bindings.interact)}] Dùng trạm {nearby}";
 
         GUI.Box(new Rect(16, 16, Mathf.Min(Screen.width - 32, 570), 34), detail);
     }

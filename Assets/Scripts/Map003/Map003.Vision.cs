@@ -7,15 +7,12 @@ public partial class Map003
 {
     [SerializeField, Tooltip("Dự phòng khi Characters chưa có bảng tầm nhìn chung.")]
     private PlayerVisionCharaters playerVision;
-    [SerializeField, Tooltip("Âm thanh hành động dùng chung với hai map trước.")]
-    private PlayerAudioCharaters playerAudio;
     private PlayerVisionCharaters VisionSettings => PlayerVisionCharaters.Resolve(playerVision);
 
-    private void BindPlayerAudio() => PlayerAudioCharaters.BindMap003(gameObject.scene, playerAudio);
-    private void UnbindPlayerAudio() => PlayerAudioCharaters.UnbindMap003(gameObject.scene);
     private float TorchVisionEnd => VisionSettings.Range(PlayerVisionCharaters.Profile.Flashlight);
     private readonly HashSet<PlayerSight> visionCameras = new HashSet<PlayerSight>();
     private bool savedVisionFog, previousFog;
+    private readonly RaycastHit[] monsterSightHits = new RaycastHit[24];
 
     internal float VisionEnd => BaseVisionEnd(MapView != null ? MapView.transform.position : transform.position);
 
@@ -41,6 +38,70 @@ public partial class Map003
             Vector3.Dot(forward, eyeToSample.normalized) >= Mathf.Cos(actions.TorchAngle * .5f * Mathf.Deg2Rad))
             return Mathf.Max(TorchVisionEnd,BaseVisionEnd(position));
         return BaseVisionEnd(position);
+    }
+
+    internal bool CanObserveMonster(Vector3 playerFeet, Vector3 eye, Vector3 forward,
+        float verticalFov, float aspect, bool usingTorch, Vector3 monsterFeet, float eyeHeight, float radius)
+    {
+        forward = forward.normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+        if (right.sqrMagnitude < .001f) right = Vector3.right;
+        Vector3 up = Vector3.Cross(forward, right);
+        float slope = Mathf.Tan(Mathf.Clamp(verticalFov, 10f, 150f) * Mathf.Deg2Rad * .5f);
+        bool cloaked = IsVisionDarkRoom(monsterFeet + Vector3.up * .15f);
+        Vector3 center = monsterFeet + Vector3.up * Mathf.Clamp(eyeHeight, .4f, 3f);
+        return Visible(center) || Visible(center + right * radius) || Visible(center - right * radius) ||
+            Visible(center + Vector3.up * radius);
+
+        bool Visible(Vector3 point)
+        {
+            Vector3 offset = point - eye;
+            float depth = Vector3.Dot(offset, forward);
+            if (depth <= 0f) return false;
+            float height = depth * slope;
+            if (Mathf.Abs(Vector3.Dot(offset, right)) > height * aspect ||
+                Mathf.Abs(Vector3.Dot(offset, up)) > height) return false;
+
+            if (cloaked)
+            {
+                var actions = ItemActions;
+                float torchRange = TorchVisionEnd;
+                if (!usingTorch || actions == null || actions.flashlightPower <= 0f ||
+                    offset.sqrMagnitude > torchRange * torchRange ||
+                    Vector3.Dot(forward, offset.normalized) < Mathf.Cos(actions.TorchAngle * .5f * Mathf.Deg2Rad))
+                    return false;
+            }
+            else
+            {
+                float range = VisionLimitAt(playerFeet, forward, offset, usingTorch);
+                if (offset.sqrMagnitude > range * range) return false;
+            }
+
+            return MonsterSightClear(eye, point);
+        }
+    }
+
+    private bool MonsterSightClear(Vector3 origin, Vector3 point)
+    {
+        Vector3 delta = point - origin;
+        float distance = delta.magnitude;
+        if (distance < .01f) return true;
+
+        int mask = MonsterSettings?.sightBlockers.value ?? Physics.DefaultRaycastLayers;
+        int count = Physics.RaycastNonAlloc(origin, delta / distance, monsterSightHits, distance, mask,
+            QueryTriggerInteraction.Ignore);
+        if (count == monsterSightHits.Length)
+        {
+            foreach (var hit in Physics.RaycastAll(origin, delta / distance, distance, mask, QueryTriggerInteraction.Ignore))
+                if (BlocksView(hit.collider)) return false;
+            return true;
+        }
+        for (int i = 0; i < count; i++)
+            if (BlocksView(monsterSightHits[i].collider)) return false;
+        return true;
+
+        static bool BlocksView(Collider collider) => collider != null &&
+            collider.GetComponentInParent<CharacterController>() == null && !Map003TestBots.IsBotBody(collider);
     }
 
     internal void ConfigurePlayerVision(Camera camera)

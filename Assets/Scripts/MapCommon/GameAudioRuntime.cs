@@ -80,7 +80,10 @@ namespace PressurePump.Player
         private Camera listenerCamera;
         private AudioListener activeListener;
         private float nextListenerScan;
-        private RepeatingCue background, alarm;
+        private const double Map003MusicRestartSeconds = 20d;
+        private AudioSource background;
+        private double nextMusicRestart;
+        private RepeatingCue alarm;
         private bool resultScene;
         private bool menuMusicScene;
         private bool soloResult;
@@ -109,7 +112,7 @@ namespace PressurePump.Player
             DontDestroyOnLoad(root);
             instance = root.AddComponent<GameAudioRuntime>();
             instance.settings = asset;
-            instance.background = new RepeatingCue(instance.CreateSource("Nhạc nền và kết quả", false));
+            instance.background = instance.CreateSource("Nhạc nền và kết quả", false);
             var exitSource = instance.CreateSource("Còi cửa thoát", true, 2000f);
             exitSource.rolloffMode = AudioRolloffMode.Custom;
             exitSource.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(
@@ -147,18 +150,20 @@ namespace PressurePump.Player
         {
             if (settings == null || (activeScene is Scene current && current == next)) return;
             activeScene = next;
+            var scene = SceneKind(next);
             bool wasResult = resultScene;
-            resultScene = Matches(next, GameScene.Result);
+            resultScene = scene == GameScene.Result;
             soloResult = false;
-            bool playMenuMusic = Matches(next, GameScene.Auth) || Matches(next, GameScene.MainHub, "Main Hub") ||
-                Matches(next, GameScene.Lobby, "Loddy");
-            if (menuMusicScene && !playMenuMusic) background.Stop();
-            menuMusicScene = playMenuMusic;
-            if (Matches(next, GameScene.Map001)) ambient = settings.audioMap001;
-            else if (Matches(next, GameScene.Map002)) ambient = settings.audioMap002;
-            else if (Matches(next, GameScene.Map003)) ambient = settings.audioMap003;
-            else if (menuMusicScene) ambient = settings.audioGame;
-            else ambient = null;
+            menuMusicScene = scene is GameScene.Auth or GameScene.MainHub or GameScene.Lobby;
+            ambient = scene switch
+            {
+                GameScene.Auth or GameScene.MainHub or GameScene.Lobby => settings.audioGame,
+                GameScene.Map001 => settings.audioMap001,
+                GameScene.Map002 => settings.audioMap002,
+                GameScene.Map003 => settings.audioMap003,
+                _ => null
+            };
+            if (!menuMusicScene) StopLegacyMenuSources();
 
             ResetRoundSounds();
             map = null;
@@ -167,8 +172,61 @@ namespace PressurePump.Player
             listenerCamera = null;
             activeListener = null;
             if (fallbackListener != null) fallbackListener.enabled = false;
-            if (!resultScene && ambient != null && ambient.audio == null)
-                Debug.LogWarning($"Âm thanh game: ô Audio của scene {next.name} đang trống.", settings);
+            if (scene is GameScene.Map001 or GameScene.Map002 or GameScene.Map003 &&
+                (ambient?.audio == null || ambient.audio == settings.audioGame?.audio))
+                Debug.LogWarning($"Âm thanh game: gán clip riêng cho {next.name} trong GameAudioCharaters.", settings);
+            RefreshBackground();
+        }
+
+        private static GameScene? SceneKind(Scene scene)
+        {
+            // Published scene names take priority over compatibility aliases in the navigation asset.
+            if (Enum.TryParse(scene.name, true, out GameScene builtIn) && Enum.IsDefined(typeof(GameScene), builtIn))
+                return builtIn;
+            if (Matches(scene, GameScene.Map001)) return GameScene.Map001;
+            if (Matches(scene, GameScene.Map002)) return GameScene.Map002;
+            if (Matches(scene, GameScene.Map003)) return GameScene.Map003;
+            if (Matches(scene, GameScene.Result)) return GameScene.Result;
+            if (Matches(scene, GameScene.Auth)) return GameScene.Auth;
+            if (Matches(scene, GameScene.MainHub, "Main Hub")) return GameScene.MainHub;
+            if (Matches(scene, GameScene.Lobby, "Loddy")) return GameScene.Lobby;
+            return null;
+        }
+
+        private void StopLegacyMenuSources()
+        {
+            var menuClip = settings.audioGame?.audio;
+            if (menuClip == null) return;
+            foreach (var source in FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
+            {
+                if (source == background || source.clip != menuClip) continue;
+                // A reused prefab or an old persistent object must not keep playing the menu track.
+                source.Stop();
+                source.playOnAwake = false;
+            }
+        }
+
+        private void RefreshBackground()
+        {
+            bool playingResult = resultScene || soloResult;
+            var cue = playingResult
+                ? won.HasValue ? (won.Value ? settings.audioResultVictory : settings.audioResultDefeat) : null
+                : ambient;
+            var clip = cue?.audio;
+            float gain = cue != null ? Mathf.Clamp01(cue.gain) : 0f;
+            if (gain <= 0f || (!menuMusicScene && clip == settings.audioGame?.audio)) clip = null;
+            bool restartMap003 = !playingResult && ReferenceEquals(cue, settings.audioMap003);
+            bool loop = !playingResult && !restartMap003;
+            double now = AudioSettings.dspTime;
+            background.volume = gain;
+            bool changed = background.clip != clip || background.loop != loop;
+            if (!changed && (clip == null || !restartMap003 || now < nextMusicRestart)) return;
+
+            background.Stop();
+            background.clip = clip;
+            background.loop = loop;
+            nextMusicRestart = now + Map003MusicRestartSeconds;
+            if (clip != null) background.Play();
         }
 
         private void Update()
@@ -176,12 +234,7 @@ namespace PressurePump.Player
             if (settings == null) return;
             RefreshListener();
             if (resultScene && !won.HasValue && RoomFlow.State?.phase == "result") won = RoomFlow.State.won;
-            var cue = (resultScene || soloResult) && won.HasValue
-                ? (won.Value ? settings.audioResultVictory : settings.audioResultDefeat)
-                : ambient;
-            if (!menuMusicScene && cue?.audio != null && cue.audio == settings.audioGame?.audio)
-                cue = null;
-            background.Update(cue, Vector3.zero, ReferenceEquals(cue, settings.audioMap003) ? 20f : 0f);
+            RefreshBackground();
             alarm.Update(exitOpen ? settings.audioExit : null, exitAt, loop: true);
 
             foreach (var voice in monsters.Values)

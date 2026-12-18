@@ -1,3 +1,4 @@
+using PressurePump.Player;
 using UnityEngine;
 
 
@@ -35,7 +36,7 @@ public partial class Map003
             {
                 var cameraNode=new GameObject("Camera xem trước hành lang",typeof(Camera));
                 cameraNode.transform.SetParent(previewRoot.transform,false);
-                Vector3 eye=spawnPoints[0].position+Vector3.up*(Controls.StandHeight-.16f);
+                Vector3 eye=spawnPoints[0].position+Vector3.up*(PlayerMovementCharaters.Current.standHeight-.16f);
                 cameraNode.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(transform.right,Vector3.up));
                 var camera=cameraNode.GetComponent<Camera>();
                 camera.clearFlags=CameraClearFlags.SolidColor;

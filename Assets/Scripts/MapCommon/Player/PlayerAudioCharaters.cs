@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace PressurePump.Player
 {
@@ -38,40 +37,14 @@ namespace PressurePump.Player
             }
         }
 
-        private static PlayerAudioCharaters current, map003Audio;
-        private static Scene? map003Scene;
-        private static bool InMap003 => map003Scene is Scene scene && scene == SceneManager.GetActiveScene();
-
-        internal static PlayerAudioCharaters Current => InMap003 && map003Audio != null
-            ? map003Audio : current != null ? current : current = Load();
+        private static PlayerAudioCharaters current;
+        internal static PlayerAudioCharaters Current => current != null ? current : current = Load();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetCache()
-        {
-            current = null;
-            map003Audio = null;
-            map003Scene = null;
-        }
-
-        internal static void BindMap003(Scene scene, PlayerAudioCharaters settings)
-        {
-            map003Scene = scene;
-            map003Audio = settings;
-        }
-
-        internal static void UnbindMap003(Scene scene)
-        {
-            if (map003Scene is not Scene boundScene || boundScene != scene) return;
-            map003Scene = null;
-            map003Audio = null;
-        }
+        private static void ResetCache() => current = null;
 
         private static PlayerAudioCharaters Load()
         {
-#if UNITY_EDITOR
-            var source = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerAudioCharaters>("Assets/Characters/PlayerAudioCharaters.asset");
-            if (source != null) return source;
-#endif
             var asset = Resources.Load<PlayerAudioCharaters>(nameof(PlayerAudioCharaters));
             return asset != null ? asset : CreateInstance<PlayerAudioCharaters>();
         }

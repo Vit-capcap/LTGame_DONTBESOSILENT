@@ -1,3 +1,4 @@
+using PressurePump.Player;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,8 +15,6 @@ public partial class Map003
         {
             if (legacy != null)
             {
-                settings.occupiedRooms = legacy.darkRoomsWithMonsters;
-                settings.monstersPerRoom = legacy.monstersPerRoom;
                 settings.sightBlockers = legacy.sightBlockers;
                 settings.testWithoutLobby = legacy.testAiWithoutLobby;
             }
@@ -91,7 +90,7 @@ public partial class Map003
             Vector3 feet = new Vector3(probe.x, y + .07f, probe.z);
             if (points.Any(other => (other - feet).sqrMagnitude < spacing * spacing)) continue;
             if (Physics.CheckCapsule(feet + Vector3.up * .38f,
-                feet + Vector3.up * Mathf.Max(.4f, Controls.StandHeight - .33f), .33f,
+                feet + Vector3.up * Mathf.Max(.4f, PlayerMovementCharaters.Current.standHeight - .33f), .33f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
             points.Add(feet);
         }

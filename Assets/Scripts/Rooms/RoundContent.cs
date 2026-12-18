@@ -1,6 +1,4 @@
 using System;
-using PressurePump.Hub;
-using PressurePump.Player;
 using UnityEngine;
 
 namespace PressurePump.Rooms
@@ -72,19 +70,6 @@ namespace PressurePump.Rooms
         public LobbyUiLayout Layout => lobbyUi ?? (lobbyUi = new LobbyUiLayout());
 
         public GameObject playerPrefab, avatarPrefab;
-        [Tooltip("Nhân vật riêng cho Map001. Để trống dùng Player Prefab chung.")]
-        public GameObject map001PlayerPrefab;
-        public MainHubCharacterCatalog map001CharacterCatalog;
-
-        [Serializable]
-        public sealed class OutfitAnimation
-        {
-            public string outfitId;
-            public WorkerAnimations.Motion[] clips;
-        }
-
-        [Tooltip("Clip lấy từ các mẫu MainHub bằng công cụ Đồng bộ nhân vật Map001.")]
-        public OutfitAnimation[] map001Animations = Array.Empty<OutfitAnimation>();
         public GameObject lobbyRoomPrefab;
         public Color lobbyFloor=new Color(.16f,.18f,.20f), uiPanel=new Color(.11f,.12f,.13f);
         [Header("Phòng chờ 3D")]
@@ -122,17 +107,11 @@ namespace PressurePump.Rooms
             new Vector3(-2.55f, .22f, .05f), new Vector3(-.85f, .22f, .05f),
             new Vector3(.85f, .22f, .05f), new Vector3(2.55f, .22f, .05f)
         };
-        public Color flashlightColor=new Color(1f,.93f,.75f);
-        [Min(0)] public float flashlightPower=5;
-        [Min(1)] public float flashlightRange=23;
-        [Min(1)] public float slippersMultiplier=1.4f;
-        [Min(0)] public float crawlNoise=.08f, walkNoise=.32f, runNoise=.92f, waterNoise=.32f;
+        [Header("Luật trận và dữ liệu dự phòng")]
         public LayerMask visibilityLayers=~0;
         [Min(1)] public float watchDistance=100;
         [Min(1)] public float mapRevealDistance=20;
         public bool keysInChests=true;
-        [Tooltip("Map001 có thể để chìa dưới sàn hoặc trong rương. Rương cần dùng gậy.")]
-        public bool map001KeysInChests;
         public Item[] items =
         {
             new Item("key","Chìa khóa",new Color(.93f,.67f,.15f)),

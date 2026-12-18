@@ -266,12 +266,12 @@ namespace PressurePump.Hub
             MainHubSelection.MapScene = SceneNavigation.MapSceneName(selectedMap.id, selectedMap.scene);
             MainHubSelection.OutfitId = VisibleOutfit;
 
-            RoomScreens.PreparePrivateEntry();
+            RoomScreens.PrepareLobbyEntry();
             if (SceneNavigation.TryGo(GameScene.Lobby, out string error))
                 Busy(true, "Đang mở sảnh phòng…");
             else
             {
-                RoomScreens.CancelPrivateEntry();
+                RoomScreens.CancelLobbyEntry();
                 MainHubSelection.MapId = oldMap;
                 MainHubSelection.MapTitle = oldTitle;
                 MainHubSelection.MapScene = oldScene;

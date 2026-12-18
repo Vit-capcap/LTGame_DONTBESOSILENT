@@ -8,8 +8,9 @@ public sealed class Map003Monster : MonoBehaviour
 {
     public enum Pose { Idle, Walk, Attack }
 
-    internal const float DefaultRoomDetectionRadius = 50f;
-    internal const float DefaultHallwayDetectionRadius = 60f;
+    internal const float ActivationRadius = 60f;
+    internal const int OccupiedRoomCount = 7;
+    internal const int MonstersInOccupiedRoom = 3;
 
     [Serializable]
     public sealed class Variant
@@ -21,9 +22,6 @@ public sealed class Map003Monster : MonoBehaviour
         public Vector3 modelOffset;
         public float yawOffset;
         [Min(.05f)] public float walkSpeed = 2.35f;
-        [Min(0f), Tooltip("Bán kính phát hiện người chơi khi quái ở trong phòng tối.")]
-        public float detectionRadius = DefaultRoomDetectionRadius;
-        [Min(0f)] public float watchedRange = 100f;
         [Range(.15f,2.2f)] public float attackRange = 1.65f;
         [Min(.2f)] public float attackCooldown = 1.2f;
         [Min(.1f)] public float eyeHeight = 1.15f;
@@ -40,8 +38,8 @@ public sealed class Map003Monster : MonoBehaviour
         {
             label=label, prefab=prefab, count=maximum, scale=scale, modelOffset=modelOffset,
             yawOffset=yawOffset, patrolSpeed=walkSpeed, chaseSpeed=walkSpeed,
-            detection=MapMonsterRoster.Detection.Watched, hearingRange=0f, sightRange=detectionRadius,
-            watchedRange=watchedRange, attackRange=attackRange, attackCooldown=attackCooldown, eyeHeight=eyeHeight,
+            detection=MapMonsterRoster.Detection.Watched, hearingRange=0f, sightRange=ActivationRadius,
+            attackRange=attackRange, attackCooldown=attackCooldown, eyeHeight=eyeHeight,
             spawnPoints=spawnMarkers, avatar=avatar, animatorOverride=animatorController, idle=idle, patrol=walk, chase=walk, attack=attack,
             animationSpeed=animationSpeed, materialOverride=material, tintPrefab=tintPrefab, color=color
         };
@@ -49,34 +47,18 @@ public sealed class Map003Monster : MonoBehaviour
         internal static Variant FromLegacy(MapMonsterRoster.Species spec) => new Variant
         {
             label=spec.label, prefab=spec.prefab, maximum=spec.count, scale=spec.scale, modelOffset=spec.modelOffset,
-            yawOffset=spec.yawOffset, walkSpeed=spec.chaseSpeed, detectionRadius=DefaultRoomDetectionRadius,
-            watchedRange=spec.watchedRange, attackRange=spec.attackRange, attackCooldown=spec.attackCooldown,
+            yawOffset=spec.yawOffset, walkSpeed=spec.chaseSpeed,
+            attackRange=spec.attackRange, attackCooldown=spec.attackCooldown,
             eyeHeight=spec.eyeHeight, spawnMarkers=spec.spawnPoints, avatar=spec.avatar, animatorController=spec.animatorOverride,
             idle=spec.idle, walk=spec.patrol != null ? spec.patrol : spec.chase, attack=spec.attack,
             animationSpeed=spec.animationSpeed, material=spec.materialOverride, tintPrefab=spec.tintPrefab, color=spec.color
         };
     }
 
-    [Serializable]
-    public sealed class RoomCount
-    {
-        [Range(1,9)] public int room = 1;
-        [Range(0,8)] public int count = 2;
-    }
-
-    [Range(0,9)] public int occupiedRooms = 7;
-    [Range(0,8)] public int monstersPerRoom = 2;
-    [Tooltip("Đặt số riêng cho phòng 01–09. Phòng đặt 0 sẽ trống. Các phòng còn lại dùng Monsters Per Room.")]
-    public RoomCount[] perRoomOverrides = Array.Empty<RoomCount>();
-    [Tooltip("Tổng số quái tối đa trong phòng mạng là 24. Mốc đặt tay phải nằm trong phòng tối.")]
+    [Tooltip("Map003 bố trí ba quái trong mỗi phòng, ở bảy phòng tối.")]
     public Variant[] variants = { new Variant() };
-    [Min(0f), Tooltip("Bán kính phát hiện người chơi khi quái ở ngoài phòng tối.")]
-    public float hallwayDetectionRadius = DefaultHallwayDetectionRadius;
-    [SerializeField, HideInInspector] private bool detectionRadiusUpgraded;
     public LayerMask sightBlockers = Physics.DefaultRaycastLayers;
     public bool testWithoutLobby = true;
-    [Tooltip("Nếu bật, quái trong phòng tối chỉ hiện khi đèn pin chiếu tới.")]
-    public bool hideUntilFlashlight;
     [Header("Hình ảnh và di chuyển")]
     [Range(0f, .75f), Tooltip("Mức làm tối màu của mô hình. 0 giữ độ sáng gốc.")]
     public float modelDarkness = .22f;
@@ -87,19 +69,8 @@ public sealed class Map003Monster : MonoBehaviour
     [Range(0,1)] public float previewFrame = .35f;
 
     internal string DisplayName => variants?.FirstOrDefault(type => type != null && type.maximum > 0)?.label ?? "Bóng Tối";
-    private void OnValidate() => UpgradeDetectionRadius();
-
-    private void UpgradeDetectionRadius()
-    {
-        if (detectionRadiusUpgraded) return;
-        foreach (var variant in variants ?? Array.Empty<Variant>())
-            if (variant != null) variant.detectionRadius = DefaultRoomDetectionRadius;
-        detectionRadiusUpgraded = true;
-    }
-
     internal MapMonsterRoster.Species[] Types()
     {
-        UpgradeDetectionRadius();
         return (variants ?? Array.Empty<Variant>()).Where(type => type != null).Select(type =>
         {
             var spec = type.Build();

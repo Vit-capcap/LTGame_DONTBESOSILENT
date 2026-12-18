@@ -147,11 +147,12 @@ namespace PressurePump.MapTwo
 
         private void OnDestroy()=>ReleaseAnimatorOverride();
 
-        private bool CanHear(Vector3 origin,Vector3 source,float noise)
+        private bool CanHear(Vector3 origin, Vector3 source, float noise, bool voice = false)
         {
-            float radius=Mathf.Clamp(hearingRadius,0,MaxHearingRadius);
-            return radius>0f&&noise>NoiseThreshold&&
-                (source-origin).sqrMagnitude<=radius*radius&&!stage.ExitProtected(source);
+            float radius = Mathf.Clamp(hearingRadius, 0, MaxHearingRadius);
+            bool audible = voice ? noise >= RoomVoice.Map002VoiceThreshold : noise > NoiseThreshold;
+            return radius > 0f && audible &&
+                (source - origin).sqrMagnitude <= radius * radius && !stage.ExitProtected(source);
         }
 
         private static Vector3 SoundPosition(RoomMember player)=>Map002Rules.Vec(player.noisePosition??player.p);
@@ -453,15 +454,14 @@ namespace PressurePump.MapTwo
 
         internal void HearImpact(RoomImpact impact)
         {
-            if(Paused||impact?.p==null||impact.noise<=NoiseThreshold) return;
-            Vector3 at=Map002Rules.Vec(impact.p);
-            if (stage.ExitProtected(at)) return;
+            if (Paused || impact?.p == null) return;
+            Vector3 at = Map002Rules.Vec(impact.p);
             bool voice = impact.kind == "voice_noise";
             int heardCount = 0;
             foreach(var agent in agents)
             {
                 var spec=agent.slot.type;
-                if (!CanHear(agent.Actor.position, at, impact.noise)) continue;
+                if (!CanHear(agent.Actor.position, at, impact.noise, voice)) continue;
                 if (agent.targetId != null && !agent.searching && Time.time < agent.sightExpiresAt)
                 {
                     if (voice && agent.targetId == impact.player)
@@ -474,8 +474,11 @@ namespace PressurePump.MapTwo
                     continue;
                 }
                 string sourceId = impact.kind == "throw" ? "#ném-" + impact.sequence : impact.player;
-                if (agent.heardId != null && Time.time < agent.soundRetryUntil &&
-                    (sourceId == agent.heardId || Time.time < agent.routeAt ||
+                bool investigating = agent.heardId != null && Time.time < agent.soundRetryUntil;
+                bool sameSource = investigating && sourceId == agent.heardId;
+                if (sameSource && !voice) continue;
+                if (investigating && !sameSource &&
+                    (Time.time < agent.routeAt ||
                      (at - agent.Actor.position).sqrMagnitude >= (agent.soundPosition - agent.Actor.position).sqrMagnitude))
                     continue;
                 agent.heardId=sourceId;
@@ -484,9 +487,12 @@ namespace PressurePump.MapTwo
                 agent.voicePriorityUntil=voice?agent.soundRetryUntil:0f;
                 agent.voiceSpeaker=voice?impact.player:null;
                 agent.impactPriorityUntil=Time.time+.9f;
-                agent.nextSoundUpdate=Time.time;
-                agent.soundApproach = null;
-                ResetRoute(agent);
+                if (!sameSource)
+                {
+                    agent.nextSoundUpdate=Time.time;
+                    agent.soundApproach = null;
+                    ResetRoute(agent);
+                }
                 heardCount++;
             }
             if (voice && debugVoiceNoise)

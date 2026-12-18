@@ -69,18 +69,16 @@ namespace PressurePump.Items
         internal static string DisplayName(RoomItem item, string fallback)
         {
             if (Same(item.kind, "key")) return KeyName(item.keyIndex, fallback);
-            string name = PickupName(item.kind, fallback);
-            if (Same(item.kind, "coin") && item.amount > 0) return $"{name} (+{item.amount})";
-            return name;
+            return PickupName(item.kind, fallback);
         }
 
         internal static string KeyName(int keyIndex, string fallback, SharedItemDefinition definition = null)
         {
             definition ??= Find("key", keyIndex);
-            string label = string.IsNullOrWhiteSpace(definition?.label) ? fallback : definition.label.Trim();
-            if (keyIndex < 1 || keyIndex > 3) return label;
+            if (!string.IsNullOrWhiteSpace(definition?.label)) return definition.label;
+            if (keyIndex < 1 || keyIndex > 3) return fallback;
             string number = keyIndex.ToString("00");
-            return label != null && label.EndsWith(" " + number, StringComparison.Ordinal) ? label : $"{label} {number}";
+            return fallback != null && fallback.EndsWith(" " + number, StringComparison.Ordinal) ? fallback : $"{fallback} {number}";
         }
 
         internal static Sprite BuiltInKeyIcon(int keyIndex)

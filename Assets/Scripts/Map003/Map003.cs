@@ -124,7 +124,6 @@ public partial class Map003 : MonoBehaviour
             return;
         }
 
-        BindPlayerAudio();
         generatedRoot.gameObject.SetActive(true);
         SealRampJoints();
         PrepareExitFrame();
@@ -139,7 +138,7 @@ public partial class Map003 : MonoBehaviour
         RoundSeed = sharedRound ? PressurePump.Rooms.RoomFlow.State.seed : randomizeEachPlay ? UnityEngine.Random.Range(0, int.MaxValue) : seed;
         if (!hasSavedGeometry || !items.HasPlacedDecorations)
             items.RebuildDecorations();
-        SelectRoomContents(new System.Random(RoundSeed));
+        SelectRoomContents(RoundSeed);
         if (!sharedRound)
             items.BeginRound(this, items.PlanItems(this, RoundSeed));
         ready = true;
@@ -160,18 +159,26 @@ public partial class Map003 : MonoBehaviour
 
     internal void AddSoloKey(Transform key, int number) => activeKeys.Add((key, number));
 
-    private void SelectRoomContents(System.Random random)
+    internal DarkRoom[] PickMonsterRooms(int seed)
     {
-        var monsterOrder = new int[rooms.Length];
-        for (int i = 0; i < rooms.Length; i++) monsterOrder[i]=i;
-        Shuffle(monsterOrder,random);
+        var available = Array.FindAll(rooms ?? Array.Empty<DarkRoom>(), room => room?.bounds != null);
+        Shuffle(available, new System.Random(seed));
+        if (available.Length > Map003Monster.OccupiedRoomCount)
+            Array.Resize(ref available, Map003Monster.OccupiedRoomCount);
+        return available;
+    }
 
-        for (int i = 0; i < 7; i++)
-        {
-            DarkRoom room = rooms[monsterOrder[i]];
-            monsterSpawns.Add(new MonsterSpawn { point = room.monsterA, room = room });
-            monsterSpawns.Add(new MonsterSpawn { point = room.monsterB, room = room });
-        }
+    private void SelectRoomContents(int seed)
+    {
+        monsterSpawns.Clear();
+        foreach (var room in PickMonsterRooms(seed))
+            for (int slot = 0; slot < Map003Monster.MonstersInOccupiedRoom; slot++)
+            {
+                var markers = room.rearSpawns;
+                var point = markers != null && slot < markers.Length ? markers[slot] :
+                    slot == 0 ? room.monsterA : slot == 1 ? room.monsterB : null;
+                monsterSpawns.Add(new MonsterSpawn { point = point, room = room });
+            }
     }
 
     public bool TryPlacePlayer(Transform player)
@@ -234,7 +241,7 @@ public partial class Map003 : MonoBehaviour
         {
             if (!CanAct(player) || !player.gameObject.activeInHierarchy || exitedPlayers.Contains(player))
                 continue;
-            if (player!=previewPlayer || !Controls.manualSoloPickup)
+            if (player != previewPlayer)
                 CollectNearby(player);
             if (ExitOpen && IsInExit(player.position))
                 exitedPlayers.Add(player);
@@ -348,7 +355,7 @@ public partial class Map003 : MonoBehaviour
         var player = new GameObject("Map003 Test Player");
         player.transform.SetParent(generatedRoot, false);
         var controller = player.AddComponent<CharacterController>();
-        controller.height = PlayerSettings.standHeight;
+        controller.height = PlayerMovementCharaters.Current.standHeight;
         controller.radius = 0.33f;
         controller.center = Vector3.up * (controller.height*.5f);
         controller.stepOffset = 0.35f;
@@ -370,7 +377,6 @@ public partial class Map003 : MonoBehaviour
 
     private void OnDestroy()
     {
-        UnbindPlayerAudio();
         RestoreMapVision();
         ReleaseLampBeams();
         if (oldCamera != null)

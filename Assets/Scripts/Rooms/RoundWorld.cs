@@ -23,6 +23,9 @@ namespace PressurePump.Rooms
         private RoundHunts hunt;
         private Map003TestBots map003Bots;
         private readonly Dictionary<string,GameObject> props=new Dictionary<string,GameObject>();
+        private readonly HashSet<string> visibleProps = new HashSet<string>();
+        private RoomItem[] lastPropsSnapshot;
+        private string map003ItemProblem;
         private readonly Dictionary<string,GameObject> others=new Dictionary<string,GameObject>();
         private readonly Dictionary<Renderer,Material[]> avatarMaterials=new Dictionary<Renderer,Material[]>();
         private Material mapMarker;
@@ -33,7 +36,10 @@ namespace PressurePump.Rooms
         private int phoneMessageSequence;
         private string phoneNotice;
         private float phoneNoticeUntil;
-        private float nextSend, nextExit, nextPlan, nextSpawn, voice, voiceUntil;
+        private float nextSend, nextExit, nextPlan, nextSpawn;
+        internal Transform VoiceSource => motor != null && motor.isActiveAndEnabled ? motor.transform : null;
+        internal Transform VoiceView => motor != null && motor.isActiveAndEnabled && motor.View != null
+            ? motor.View.transform : spectator != null && spectator.isActiveAndEnabled ? spectator.transform : null;
         private RoomMember Local => RoomFlow.State?.players.FirstOrDefault(p => p != null && RoomFlow.IsMe(p.id));
 
         private IEnumerator Start()
@@ -77,13 +83,6 @@ namespace PressurePump.Rooms
                 foreach (var component in root.GetComponentsInChildren<T>())
                     yield return component;
             }
-        }
-
-        // A voice transport can call this with normalized local microphone activity.
-        public void ReportVoiceActivity(float intensity)
-        {
-            voice=Mathf.Clamp01(intensity);
-            voiceUntil=Time.unscaledTime+.35f;
         }
 
         private void Update()
@@ -240,14 +239,8 @@ namespace PressurePump.Rooms
                 player.InteractionPressed += Interact;
                 var playerTorch = new GameObject("Đèn pin người chơi", typeof(Light)).GetComponent<Light>();
                 playerTorch.transform.SetParent(player.View != null ? player.View.transform : player.transform, false);
-                playerTorch.type = LightType.Spot;
-                playerTorch.spotAngle = 54;
-                playerTorch.color = content.flashlightColor;
-                playerTorch.range = content.flashlightRange;
-                playerTorch.intensity = content.flashlightPower;
+                PlayerItemActionsCharaters.Current.ApplyFlashlight(playerTorch);
                 playerTorch.enabled = false;
-                playerTorch.shadows = LightShadows.None;
-                map3?.ItemActions.ConfigureTorch(playerTorch);
                 map3?.SetPlayerLamp(playerTorch);
                 map3?.SetMapCamera(player.View);
                 if (map3 != null && player.View != null)
@@ -305,10 +298,10 @@ namespace PressurePump.Rooms
                 map003HeldView.Show(map3.ItemSettings, me.down ? null : me.held, keyIndex);
             }
             bool slippers=map3!=null?Map003ActiveEquipment(me,"slippers"):me.held=="slippers";
-            motor.MoveMultiplier=(me.wounded ? (map3 != null ? Map003PlayerCondition.InjuryMultiplier : .68f) : 1f)*(slippers?(map3?.ItemActions.SlippersSpeedMultiplier??content.slippersMultiplier):1f);
+            float surface = PlayerMovementCharaters.Current.GroundMultiplier(
+                map3 != null && map3.IsWading(motor.transform.position), slippers);
+            motor.MoveMultiplier = (me.wounded ? (map3 != null ? Map003PlayerCondition.InjuryMultiplier : .68f) : 1f) * surface;
             motor.JumpHeightMultiplier=me.wounded ? (map3 != null ? Map003PlayerCondition.InjuryMultiplier : .6f) : 1f;
-            if(map3!=null && map3.IsWading(motor.transform.position))
-                motor.MoveMultiplier*=PlayerMovementCharaters.Current.waterMultiplier;
             if(map3!=null && !me.dead && !me.exited && !me.down)
                 PlayerActionNoise.For(motor.transform).SampleMovement(motor.Motion,map3.IsWading(motor.transform.position),motor.transform.position);
             if(torch!=null) torch.enabled=!me.down&&(map3!=null?Map003ActiveEquipment(me,"flashlight"):me.held=="flashlight");
@@ -375,7 +368,7 @@ namespace PressurePump.Rooms
         {
             if(motor==null) return;
             var at=motor.transform.position;
-            var best=RoomFlow.State.items.Where(i=>!i.used && i.carrier==null && i.p!=null &&
+            var best=RoomFlow.State.items.Where(i=>RoomItem.IsOnGround(i) &&
                 (map3 != null ? Map003PickupWithinReach(at, RoomFlow.Vec(i.p)) :
                     Vector3.Distance(at, RoomFlow.Vec(i.p)) < 2.4f)).OrderBy(i=>(at-RoomFlow.Vec(i.p)).sqrMagnitude).FirstOrDefault();
             if (best != null)
@@ -398,9 +391,11 @@ namespace PressurePump.Rooms
 
         private void Queue(RoomOrder order)
         {
-            if (map3 != null && !Map003PlanAccepted(RoomFlow.State)) return;
-            if (orders.Count<14 && !orders.Any(x=>x.op==order.op && x.item==order.item))
+            if ((map3 == null || Map003PlanAccepted(RoomFlow.State)) &&
+                orders.Count < 14 && !orders.Any(existing => existing.op == order.op && existing.item == order.item))
                 orders.Enqueue(order);
+            else if (map3 != null && order.op == "hit")
+                hunt.CompleteMap003Hit(order, null);
         }
 
         private RoomOrder Snapshot()
@@ -410,11 +405,9 @@ namespace PressurePump.Rooms
             {
                 var at=motor.transform.position;
                 string motion=motor.Motion;
-                bool moves=motion is "run" or "walk" or "backward" or "crawl" or "crouch_walk";
                 if (map3 == null)
                 {
-                    snap.noise=motion=="run"?content.runNoise:motion=="crawl"?content.crawlNoise:moves?content.walkNoise:0;
-                    if(Time.unscaledTime<voiceUntil) snap.noise=Mathf.Max(snap.noise,voice);
+                    snap.noise = PlayerAudioCharaters.Current.Noise(motion);
                 }
                 else
                 {
@@ -445,16 +438,29 @@ namespace PressurePump.Rooms
         {
             busy=true;
             string error = null;
+            bool map003Hit = map3 != null && order.op == "hit";
+            RoomState confirmedHit = null;
             try
             {
                 if (order.op == "hit" && RoomFlow.IsHost)
                     yield return RoomFlow.Send(Snapshot(), value => error = value);
+                if (map003Hit && RoomFlow.State?.players.Any(player =>
+                    player != null && player.id == order.item && !player.dead && !player.exited) != true)
+                    yield break;
+
                 if (error == null)
+                {
                     yield return RoomFlow.Send(order, value => error = value);
+                    if (map003Hit && error == null) confirmedHit = RoomFlow.State;
+                }
                 if (error != null) status = error;
                 else if (order.op != "sync") status = "";
             }
-            finally { busy = false; }
+            finally
+            {
+                if (map003Hit) hunt.CompleteMap003Hit(order, confirmedHit);
+                busy = false;
+            }
         }
 
         private void Spectate(RoomState s,RoomMember me)
@@ -487,39 +493,56 @@ namespace PressurePump.Rooms
 
         private void UpdateProps(RoomState s)
         {
-            foreach(var item in s.items)
+            var items = s.items ?? Array.Empty<RoomItem>();
+            if (lastPropsSnapshot != items)
             {
-                bool show=!item.used && item.carrier==null && item.p!=null;
-                if (!props.TryGetValue(item.id,out var g) || g == null)
+                lastPropsSnapshot = items;
+                visibleProps.Clear();
+                foreach (var item in items)
+                    if (RoomItem.IsOnGround(item)) visibleProps.Add(item.id);
+                foreach (var prop in props)
+                    if (prop.Value != null && !visibleProps.Contains(prop.Key)) prop.Value.SetActive(false);
+
+                if (map3 != null && items.Length == 0 && !s.pump && s.keys < 3)
                 {
-                    if (!show) continue;
-                    var spec=RoundItem(item.kind);
-                    if (map3!=null)
+                    const string missingItems = "Máy chủ chưa gửi danh sách vật phẩm Map003.";
+                    if (map003ItemProblem != missingItems) Debug.LogWarning(missingItems, this);
+                    map003ItemProblem = missingItems;
+                }
+                else map003ItemProblem = null;
+            }
+
+            foreach (var item in items)
+            {
+                if (!RoomItem.IsOnGround(item)) continue;
+                if (!props.TryGetValue(item.id, out var prop) || prop == null)
+                {
+                    if (map3 != null)
                     {
-                        g=map3.ItemSettings.CreateWorldPickup(item,map3.ItemSettings.RuntimeGroup(item.kind),
-                            RoomFlow.Vec(item.p),map3).gameObject;
+                        var itemSettings = map3.ItemSettings;
+                        prop = itemSettings.CreateWorldPickup(item, itemSettings.RuntimeGroup(item.kind),
+                            RoomFlow.Vec(item.p), map3).gameObject;
                     }
                     else
                     {
-                        g = spec?.prefab != null ? Instantiate(spec.prefab) :
+                        var spec = RoundItem(item.kind);
+                        prop = spec?.prefab != null ? Instantiate(spec.prefab) :
                             Fallback(PrimitiveType.Cube, spec?.color ?? Color.yellow);
-                        float size=spec?.size??.45f;
-                        g.transform.localScale*=item.chest?size*2f:size;
-                        if(spec!=null && spec.prefab!=null) ApplyVisual(g,spec.materialOverride,spec.tintPrefab,spec.color);
+                        float size = spec?.size ?? .45f;
+                        prop.transform.localScale *= item.chest ? size * 2f : size;
+                        if (spec?.prefab != null) ApplyVisual(prop, spec.materialOverride, spec.tintPrefab, spec.color);
                     }
-                    props[item.id]=g;
+                    props[item.id] = prop;
                 }
-                if (show)
-                {
-                    Vector3 floor=RoomFlow.Vec(item.p);
-                    float lift=map3!=null?map3.PickupLift(floor):item.chest ? .43f : .26f;
-                    Vector3 at=floor+Vector3.up*lift;
-                    if(map3!=null && map003Throws.TryGetValue(item.id,out var flight))
-                        at=PlayerItemActionsCharaters.Current.ThrowPosition(flight.origin,at,
-                            Mathf.Clamp01((Time.unscaledTime-flight.started)/Map003ThrowSeconds));
-                    g.transform.position=at;
-                }
-                g.SetActive(show);
+
+                Vector3 floor = RoomFlow.Vec(item.p);
+                float lift = map3 != null ? map3.PickupLift(floor) : item.chest ? .43f : .26f;
+                Vector3 at = floor + Vector3.up * lift;
+                if (map3 != null && map003Throws.TryGetValue(item.id, out var flight))
+                    at = PlayerItemActionsCharaters.Current.ThrowPosition(flight.origin, at,
+                        Mathf.Clamp01((Time.unscaledTime - flight.started) / Map003ThrowSeconds));
+                prop.transform.position = at;
+                if (!prop.activeSelf) prop.SetActive(true);
             }
         }
 
@@ -779,20 +802,23 @@ namespace PressurePump.Rooms
 
         private bool Pressed(string action)
         {
-#if ENABLE_INPUT_SYSTEM
-            var k=Keyboard.current;
-            if(k==null)return false;
-            var keys=map3?.Controls;
-            if (keys!=null)
+            if (map3 != null)
             {
-                Key key=action switch
+                var keys = SharedPlayerInput.Bindings;
+                KeyCode mapKey = action switch
                 {
-                    "take" or "interact"=>keys.pickup,
-                    "use" or "quickUse"=>keys.useItem,"drop"=>keys.drop,"stow"=>keys.stow,_=>Key.None
+                    "take" or "interact" => keys.pickup,
+                    "use" or "quickUse" => keys.useItem,
+                    "drop" => keys.drop,
+                    "stow" => keys.stow,
+                    _ => KeyCode.None
                 };
-                if(action is "take" or "interact" or "use" or "quickUse" or "drop" or "stow")
-                    return keys.Pressed(key);
+                if (action is "take" or "interact" or "use" or "quickUse" or "drop" or "stow")
+                    return SharedPlayerInput.Down(mapKey);
             }
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            if (k == null) return false;
             return action switch
             {
                 "bag"=>k.tabKey.wasPressedThisFrame,"take"=>k.cKey.wasPressedThisFrame,

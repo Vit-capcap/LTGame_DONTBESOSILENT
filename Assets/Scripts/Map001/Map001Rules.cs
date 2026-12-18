@@ -16,23 +16,6 @@ namespace PressurePump.MapOne
         public GameObject fallbackPlayerPrefab;
         public Map001Avatar.MotionClip[] defaultClips;
         public Map001Avatar.OutfitClips[] outfitClips;
-        [Header("Di chuyển và nhảy")]
-        [Min(.1f)] public float walkSpeed=3.4f;
-        [Tooltip("Tốc độ đi lùi theo mét/giây. 0 dùng tốc độ đi bộ × hệ số cũ.")]
-        [Min(0)] public float backwardSpeed;
-        [Min(.1f)] public float runSpeed=6.1f;
-        [Min(.1f)] public float crawlSpeed=1.05f;
-        [Min(.01f)] public float mouseSensitivity=.14f;
-        [SerializeField, HideInInspector] private float reverseMultiplier=.55f;
-        [Range(.1f,1)] public float waterSpeedMultiplier=.82f;
-        internal float BackwardSpeed => backwardSpeed>0?backwardSpeed:walkSpeed*reverseMultiplier;
-        [Min(0)] public float jumpHeight=1.15f;
-        [Min(1)] public float gravity=22;
-        [Min(1)] public float slippersMultiplier=1.32f;
-        [Header("Trang bị")]
-        [Min(1)] public float flashlightRange=21;
-        [Min(0)] public float flashlightPower=7;
-        public Color flashlightColor=new Color(.76f,.9f,1);
         [Header("Chơi trực tiếp trong Unity")]
         public bool quickSoloInEditor = true;
         [Min(60)] public int soloSeconds=1200;

@@ -15,7 +15,7 @@ namespace PressurePump.Rooms
 
             var controller = player.AddComponent<CharacterController>();
             controller.radius = .33f;
-            controller.height = Mathf.Max(.7f, map3.Controls.StandHeight);
+            controller.height = Mathf.Max(.7f, PlayerMovementCharaters.Current.standHeight);
             controller.center = Vector3.up * (controller.height * .5f);
             controller.stepOffset = .23f;
 

@@ -24,6 +24,10 @@ public partial class Map003Items : MonoBehaviour
         var entry = Find("key", number);
         return SharedMapItems.KeyName(number, entry?.label ?? "Chìa khóa", Definition("key", number));
     }
+    internal string ItemName(string id, int keyIndex = 0) =>
+        SharedMapItems.Same(id, "key") ? KeyNameFor(keyIndex) :
+        SharedMapItems.PickupName(id, Find(id)?.label ?? id);
+
     [Header("Danh mục Characters")]
     [SerializeField] private ItemKeyCharaters keyCatalog;
     [SerializeField] private ItemTaskCharaters taskCatalog;
@@ -466,7 +470,7 @@ public partial class Map003Items : MonoBehaviour
     {
         var entry=Find(id, keyIndex);
         GameObject prefab = entry?.prefab;
-        string label=id=="key"?KeyNameFor(keyIndex):entry?.label??id;
+        string label = ItemName(id, keyIndex);
         Transform model;
         if (prefab != null)
         {

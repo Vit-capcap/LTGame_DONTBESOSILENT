@@ -5,10 +5,8 @@ using UnityEngine;
 public sealed class Map003ItemActions : MonoBehaviour
 {
     // Kept for existing scenes and the Map003 lighting/vision adapters.
-    internal static float FlashlightRange => PlayerItemActionsCharaters.Current.flashlightRange;
     internal float flashlightPower => PlayerItemActionsCharaters.Current.flashlightPower;
     internal float TorchAngle => Mathf.Clamp(PlayerItemActionsCharaters.Current.flashlightAngle, 5f, 150f);
-    internal float SlippersSpeedMultiplier => PlayerItemActionsCharaters.Current.SlippersMultiplier;
     internal float stoneDistance => PlayerItemActionsCharaters.Current.ThrowRange;
     internal float strikeDistance => PlayerItemActionsCharaters.Current.StrikeRange;
     internal Color safeTeammateColor => PlayerItemActionsCharaters.Current.normalColor;

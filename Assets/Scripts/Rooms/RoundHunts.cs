@@ -16,10 +16,10 @@ namespace PressurePump.Rooms
             public MonsterActor actor;
             public Vector3 point,noisePoint;
             public float nextTarget,soundUntil,hitAfter,attackUntil;
-            public string target, heardId, lastHitPlayer, lastSeenPlayer;
+            public string target, heardId;
+            public RoomOrder pendingHit;
+            public bool waitingForApproach;
             public bool awake;
-            public Vector3 lastSeenPoint;
-            public float investigateUntil;
             public int attackVersion,route,waypoint,lastImpact;
             public int formationIndex;
             public Vector3[] chaseRoute = Array.Empty<Vector3>();
@@ -29,7 +29,6 @@ namespace PressurePump.Rooms
             public Motion motion;
         }
 
-        private const float Map003SightMemory = 4f;
         private const float RouteRefreshSeconds = 4f;
         private static readonly int[] DetourAngles = { 45, -45, 75, -75, 105, -105, 140, -140 };
         private static readonly float[] AvoidAngles={0,35,-35,70,-70,105,-105};
@@ -43,6 +42,7 @@ namespace PressurePump.Rooms
         private readonly RemoteMonsters remote=new RemoteMonsters();
         private readonly List<Vector3[]> routes=new List<Vector3[]>();
         private readonly RaycastHit[] hits=new RaycastHit[24];
+        private readonly Dictionary<string, Vector3> previousPlayerPositions = new Dictionary<string, Vector3>();
         private MapMonsterRoster.Species[] types;
         private bool initialized,hosting;
         public bool Paused { get; set; }
@@ -90,8 +90,10 @@ namespace PressurePump.Rooms
                     agent.attackVersion=saved[i].attack;
                     if (map3 != null)
                     {
-                        agent.target = null;
-                        agent.investigateUntil = 0f;
+                        agent.target = saved[i].target;
+                        agent.waitingForApproach = saved[i].attack > 0 && string.IsNullOrEmpty(agent.target);
+                        agent.awake = !string.IsNullOrEmpty(agent.target);
+                        agent.pendingHit = null;
                         ResetMap003Route(agent);
                     }
                 }
@@ -109,14 +111,27 @@ namespace PressurePump.Rooms
                     Pose(agent,Motion.Watched);
                     continue;
                 }
-                if (map3 != null && (protectedPlayers.Contains(agent.target) || protectedPlayers.Contains(agent.lastSeenPlayer)))
-                {
-                    agent.target = agent.lastSeenPlayer = null;
-                    agent.investigateUntil = agent.attackUntil = 0f;
-                    ResetMap003Route(agent);
-                }
                 Step(agent,alive,state.impacts,send);
             }
+            if (map3 == null) return;
+
+            previousPlayerPositions.Clear();
+            foreach (var player in alive)
+                previousPlayerPositions[player.id] = RoomFlow.Vec(player.p);
+        }
+
+        internal void CompleteMap003Hit(RoomOrder order, RoomState confirmedState)
+        {
+            var agent = agents.Find(candidate => ReferenceEquals(candidate.pendingHit, order));
+            if (agent == null) return;
+            agent.pendingHit = null;
+            if (confirmedState?.players?.Any(player => player != null && player.id == order.item && player.dead) != true)
+                return;
+
+            agent.target = null;
+            agent.waitingForApproach = true;
+            agent.awake = false;
+            ResetMap003Route(agent);
         }
 
         private void Step(Agent agent,RoomMember[] players,RoomImpact[] impacts,Action<RoomOrder> send)
@@ -129,39 +144,36 @@ namespace PressurePump.Rooms
             bool pursuit=false;
             if (map3 != null)
             {
+                if (agent.pendingHit != null)
+                {
+                    Pose(agent, now < agent.attackUntil ? Motion.Attack : Motion.Idle);
+                    return;
+                }
+
+                victim = Array.Find(players, player => player.id == agent.target);
+                if (victim == null)
+                {
+                    if (!string.IsNullOrEmpty(agent.target))
+                    {
+                        agent.target = null;
+                        ResetMap003Route(agent);
+                    }
+                    victim = FindMap003Target(agent, players, here);
+                    if (victim != null)
+                    {
+                        agent.target = victim.id;
+                        agent.awake = true;
+                        agent.waitingForApproach = false;
+                        ResetMap003Route(agent);
+                    }
+                }
+
                 if (now < agent.attackUntil) { Pose(agent, Motion.Attack); return; }
-
-                victim = NearestMap003Player(agent, players, here);
-                if (victim != null)
-                {
-                    if (agent.lastSeenPlayer != victim.id) ResetMap003Route(agent);
-                    agent.target = victim.id;
-                    agent.lastSeenPlayer = victim.id;
-                    agent.lastSeenPoint = RoomFlow.Vec(victim.p);
-                    agent.investigateUntil = now + Map003SightMemory;
-                }
-                else
-                {
-                    agent.target = null;
-                }
-
+                if (victim == null) { Pose(agent, Motion.Idle); return; }
                 if (players.Any(player => LooksAt(player, here, spec)))
                 {
                     Pose(agent, Motion.Watched);
                     return;
-                }
-
-                if (victim == null)
-                {
-                    if (now >= agent.investigateUntil || (here - agent.lastSeenPoint).sqrMagnitude < .64f)
-                    {
-                        agent.investigateUntil = 0f;
-                        ResetMap003Route(agent);
-                        Pose(agent, Motion.Idle);
-                        return;
-                    }
-                    pursuit = true;
-                    destination = RouteTowards(agent, agent.lastSeenPoint, approachPlayer: false);
                 }
             }
             else if(spec.detection==Detection.Watched)
@@ -240,48 +252,49 @@ namespace PressurePump.Rooms
             }
 
             float range=Mathf.Clamp(spec.attackRange,.15f,2.2f);
-            if(victim!=null && now>=agent.hitAfter&&Vector3.Distance(here,RoomFlow.Vec(victim.p))<=range&&
-                Clear(here+Vector3.up*.8f,RoomFlow.Vec(victim.p)+Vector3.up*.8f))
+            bool WithinAttackRange(RoomMember player) => player != null &&
+                Vector3.Distance(here, RoomFlow.Vec(player.p)) <= range &&
+                Clear(here + Vector3.up * .8f, RoomFlow.Vec(player.p) + Vector3.up * .8f);
+            bool CanHitMap003Player(RoomMember player) => WithinAttackRange(player) &&
+                !agents.Any(other => other.pendingHit?.item == player.id);
+
+            if (map3 != null && victim != null && now >= agent.hitAfter)
+                victim = CanHitMap003Player(victim) ? victim : Array.Find(players, CanHitMap003Player);
+
+            if (now >= agent.hitAfter && WithinAttackRange(victim))
             {
                 agent.hitAfter=now+Mathf.Max(.2f,spec.attackCooldown);
                 agent.attackUntil=now+agent.actor.AttackPoseSeconds;
                 agent.attackVersion++;
-                send(new RoomOrder{op="hit",item=victim.id});
-                if (map3 != null)
-                {
-                    agent.lastHitPlayer = victim.id;
-                    agent.target = null;
-                    agent.investigateUntil = 0f;
-                    ResetMap003Route(agent);
-                }
+                var hit = new RoomOrder { op = "hit", item = victim.id };
+                if (map3 != null) agent.pendingHit = hit;
+                send(hit);
             }
             if(now<agent.attackUntil) { Pose(agent,Motion.Attack); return; }
             bool moved=Walk(agent,destination,pursuit?spec.chaseSpeed:spec.patrolSpeed);
             if (map3 != null)
                 agent.stuckSince = moved ? 0f : agent.stuckSince == 0f ? Time.time : agent.stuckSince;
-            Pose(agent,moved?(pursuit&&map3==null?Motion.Chase:Motion.Patrol):Motion.Idle);
+            Pose(agent,moved?(pursuit?Motion.Chase:Motion.Patrol):Motion.Idle);
         }
 
-        private RoomMember NearestMap003Player(Agent agent, RoomMember[] players, Vector3 here)
+        private RoomMember FindMap003Target(Agent agent, RoomMember[] players, Vector3 here)
         {
-            var room = map3.Rooms?.FirstOrDefault(candidate => candidate != null && candidate.Contains(here + Vector3.up * .1f));
-            var settings = map3.MonsterSettings;
-            float range = room != null
-                ? (settings != null ? agent.slot.type.sightRange : Map003Monster.DefaultRoomDetectionRadius)
-                : (settings != null ? settings.hallwayDetectionRadius : Map003Monster.DefaultHallwayDetectionRadius);
-            bool pursuing = agent.investigateUntil > Time.time;
-            Vector3 eye = here + Vector3.up * Mathf.Max(.5f, agent.slot.type.eyeHeight);
+            const float radiusSquared = Map003Monster.ActivationRadius * Map003Monster.ActivationRadius;
             RoomMember nearest = null;
             float bestDistance = float.PositiveInfinity;
             foreach (var player in players)
             {
-                if (player.id == agent.lastHitPlayer) continue;
                 Vector3 feet = RoomFlow.Vec(player.p);
                 float distance = (feet - here).sqrMagnitude;
-                if (distance >= bestDistance) continue;
-                bool inSameRoom = room != null && room.Contains(feet + Vector3.up * .1f);
-                if (room != null && !inSameRoom && !pursuing) continue;
-                if (distance > range * range || !Clear(eye, feet + Vector3.up * .85f)) continue;
+                if (distance > radiusSquared || distance >= bestDistance) continue;
+
+                if (agent.waitingForApproach)
+                {
+                    if (!previousPlayerPositions.TryGetValue(player.id, out var previous) ||
+                        (previous - here).sqrMagnitude <= radiusSquared) continue;
+                }
+                else if (!agent.awake && (agent.slot.darkRoom == null ||
+                    !agent.slot.darkRoom.Contains(feet + Vector3.up * .15f))) continue;
 
                 bestDistance = distance;
                 nearest = player;
@@ -324,12 +337,12 @@ namespace PressurePump.Rooms
             return desired;
         }
 
-        private Vector3 RouteTowards(Agent agent, Vector3 target, bool approachPlayer = true)
+        private Vector3 RouteTowards(Agent agent, Vector3 target)
         {
             Vector3 here = agent.actor.transform.position;
             float now = Time.time;
             bool onStairs = map3.OnMonsterStairs(here);
-            Vector3 approach = approachPlayer ? ApproachPosition(agent, target) : target;
+            Vector3 approach = ApproachPosition(agent, target);
             if (!CanPlanMap003Edge(agent, target, approach)) approach = target;
 
             while (agent.chaseWaypoint < agent.chaseRoute.Length &&
@@ -433,7 +446,7 @@ namespace PressurePump.Rooms
         private float RequiredSeparation(Agent a, Agent b) =>
             Mathf.Max(SeparationSetting(), BodyRadius(a.slot.type.scale) + BodyRadius(b.slot.type.scale) + .08f);
 
-        private static float BodyRadius(float scale) => Mathf.Clamp(.3f * scale, .22f, .65f);
+        internal static float BodyRadius(float scale) => Mathf.Clamp(.3f * scale, .22f, .65f);
 
         private bool Walk(Agent agent,Vector3 target,float speed)
         {
@@ -494,36 +507,27 @@ namespace PressurePump.Rooms
         private bool LooksAt(RoomMember player,Vector3 here,MapMonsterRoster.Species spec)
         {
             if(player.facing==null) return false;
-            Vector3 eye=player.camera!=null?RoomFlow.Vec(player.camera):RoomFlow.Vec(player.p)+Vector3.up*1.55f;
-            Vector3 forward=RoomFlow.Vec(player.facing).normalized;
-            Vector3 right=Vector3.Cross(Vector3.up,forward).normalized;
-            if(right.sqrMagnitude<.001f) right=Vector3.right;
-            Vector3 up=Vector3.Cross(forward,right);
             Vector3 feet = RoomFlow.Vec(player.p);
-            bool torch = !player.down && player.heldActive && player.held == "flashlight";
-            bool cloaked = map3?.MonsterSettings?.hideUntilFlashlight == true && map3.IsVisionDarkRoom(here);
-            float slope = Mathf.Tan(Mathf.Clamp(player.verticalFov > 0f ? player.verticalFov : 65f, 10f, 150f) * Mathf.Deg2Rad * .5f);
+            Vector3 eye = player.camera != null ? RoomFlow.Vec(player.camera) : feet + Vector3.up * 1.55f;
+            Vector3 forward = RoomFlow.Vec(player.facing).normalized;
+            float fov = player.verticalFov > 0f ? player.verticalFov : 65f;
             float aspect = player.aspect > 0f ? player.aspect : 1.77f;
-            Vector3 sample = here + Vector3.up * Mathf.Clamp(spec.eyeHeight, .4f, 3f);
-            if (Visible(sample)) return true;
-            // When a corner hides the centre, a visible shoulder or head is enough to freeze a Map003 monster.
-            if (map3 == null) return false;
-            float radius = BodyRadius(spec.scale);
-            return Visible(sample + right * radius) || Visible(sample - right * radius) ||
-                Visible(sample + Vector3.up * radius);
-
-            bool Visible(Vector3 point)
+            if (map3 != null)
             {
-                Vector3 offset = point - eye;
-                float range = map3 != null ? map3.VisionLimitAt(feet, forward, offset, torch) : spec.watchedRange;
-                if (cloaked && (!torch || map3.ItemActions == null ||
-                    Vector3.Dot(forward, offset.normalized) < Mathf.Cos(map3.ItemActions.TorchAngle * .5f * Mathf.Deg2Rad))) return false;
-                float depth = Vector3.Dot(offset, forward);
-                if (depth <= 0f || offset.sqrMagnitude > range * range) return false;
-                float height = depth * slope;
-                return Mathf.Abs(Vector3.Dot(offset, right)) <= height * aspect &&
-                    Mathf.Abs(Vector3.Dot(offset, up)) <= height && Clear(eye, point);
+                bool torch = !player.down && player.heldActive && player.held == "flashlight";
+                return map3.CanObserveMonster(feet, eye, forward, fov, aspect, torch, here, spec.eyeHeight, BodyRadius(spec.scale));
             }
+
+            Vector3 right = Vector3.Cross(Vector3.up,forward).normalized;
+            if(right.sqrMagnitude<.001f) right=Vector3.right;
+            Vector3 up = Vector3.Cross(forward,right);
+            Vector3 point = here + Vector3.up * Mathf.Clamp(spec.eyeHeight, .4f, 3f);
+            Vector3 offset = point - eye;
+            float depth = Vector3.Dot(offset, forward);
+            if (depth <= 0f || offset.sqrMagnitude > spec.watchedRange * spec.watchedRange) return false;
+            float height = depth * Mathf.Tan(Mathf.Clamp(fov, 10f, 150f) * Mathf.Deg2Rad * .5f);
+            return Mathf.Abs(Vector3.Dot(offset, right)) <= height * aspect &&
+                Mathf.Abs(Vector3.Dot(offset, up)) <= height && Clear(eye, point);
         }
 
         private bool Sees(Agent agent,RoomMember player)

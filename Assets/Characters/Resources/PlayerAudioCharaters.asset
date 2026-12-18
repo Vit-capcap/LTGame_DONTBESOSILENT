@@ -24,7 +24,8 @@ MonoBehaviour:
     noise: 0.05
     interval: 0.47
   - action: run
-    clips: []
+    clips:
+    - {fileID: 0}
     volume: 0
     noise: 0.15
     interval: 0.25

@@ -86,7 +86,8 @@ namespace PressurePump.Rooms
             var map = root.GetComponentInParent<Map003>();
             actor.map003Actor = map != null;
             if (map != null) Map003RoomPropLighting.Attach(actor.model, map, false, spec.tintPrefab, spec.color,
-                cloak: !preview && map.MonsterSettings?.hideUntilFlashlight == true, maximumDarkBlend: .65f);
+                cloak: !preview, maximumDarkBlend: .65f, roomProbe: root.transform,
+                eyeHeight: spec.eyeHeight, radius: RoundHunts.BodyRadius(spec.scale));
             if(!preview) actor.SetupAnimation(inferClips);
             return actor;
         }

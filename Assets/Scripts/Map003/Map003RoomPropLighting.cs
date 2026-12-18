@@ -19,7 +19,10 @@ public sealed class Map003RoomPropLighting : MonoBehaviour
     private readonly List<Surface> surfaces = new List<Surface>();
     private readonly List<Renderer> cloakRenderers = new List<Renderer>();
     private MaterialPropertyBlock block;
+    private Transform roomProbe;
+    private float monsterEyeHeight, monsterRadius;
     internal bool FixedRoom => fixedRoom;
+    internal Vector3 RoomPosition => roomProbe != null ? roomProbe.position + Vector3.up * .15f : transform.position;
 
     private sealed class Surface
     {
@@ -31,7 +34,8 @@ public sealed class Map003RoomPropLighting : MonoBehaviour
         internal float applied = -1f;
     }
 
-    internal static void Attach(Transform item, Map003 map, bool alwaysInRoom, bool overrideColor, Color color, bool cloak = false, float maximumDarkBlend = 1f)
+    internal static void Attach(Transform item, Map003 map, bool alwaysInRoom, bool overrideColor, Color color, bool cloak = false, float maximumDarkBlend = 1f, Transform roomProbe = null,
+        float eyeHeight = 1.15f, float radius = .3f)
     {
         if (map == null) return;
         var prop = item.GetComponent<Map003RoomPropLighting>() ?? item.gameObject.AddComponent<Map003RoomPropLighting>();
@@ -40,6 +44,9 @@ public sealed class Map003RoomPropLighting : MonoBehaviour
         prop.hasTint = overrideColor;
         prop.tint = color;
         prop.cloakInRoom = cloak;
+        prop.roomProbe = roomProbe;
+        prop.monsterEyeHeight = eyeHeight;
+        prop.monsterRadius = radius;
         prop.maximumDarkBlend = Mathf.Clamp01(maximumDarkBlend);
         prop.Bind();
     }
@@ -48,6 +55,11 @@ public sealed class Map003RoomPropLighting : MonoBehaviour
     private void OnDisable()
     {
         if (owner != null) owner.UnregisterRoomProp(this);
+        RestoreCloakRenderers();
+    }
+
+    private void RestoreCloakRenderers()
+    {
         foreach (var renderer in cloakRenderers)
             if (renderer != null) renderer.forceRenderingOff = false;
     }
@@ -57,6 +69,7 @@ public sealed class Map003RoomPropLighting : MonoBehaviour
         if (owner == null || !gameObject.scene.IsValid()) return;
 
         surfaces.Clear();
+        RestoreCloakRenderers();
         cloakRenderers.Clear();
         block ??= new MaterialPropertyBlock();
         foreach (var renderer in GetComponentsInChildren<Renderer>(true))
@@ -88,13 +101,14 @@ public sealed class Map003RoomPropLighting : MonoBehaviour
     {
         bool useCloak = cloakInRoom && Application.isPlaying;
         bool revealed = !inRoom;
-        if (useCloak && inRoom && lamp != null)
+        if (useCloak && inRoom && lamp != null && roomProbe != null)
         {
-            foreach (var renderer in cloakRenderers)
+            Camera camera = owner.MapView;
+            if (camera != null && camera.isActiveAndEnabled && lamp.transform.IsChildOf(camera.transform))
             {
-                if (renderer == null || !renderer.enabled || !IsInBeam(renderer.bounds, lamp)) continue;
-                revealed = true;
-                break;
+                var eyes = camera.transform;
+                revealed = owner.CanObserveMonster(eyes.position, eyes.position, eyes.forward,
+                    camera.fieldOfView, camera.aspect, true, roomProbe.position, monsterEyeHeight, monsterRadius);
             }
         }
         if (useCloak)

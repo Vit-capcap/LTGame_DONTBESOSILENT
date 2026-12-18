@@ -17,6 +17,9 @@ namespace PressurePump.Rooms
         public int amount, keyIndex;
         public bool chest, used;
         public RoomVector p;
+
+        internal static bool IsOnGround(RoomItem item) => item?.p != null && !item.used &&
+            !string.IsNullOrWhiteSpace(item.id) && string.IsNullOrEmpty(item.carrier);
     }
 
     [Serializable]
@@ -127,7 +130,7 @@ namespace PressurePump.Rooms
         public RoomItem[] items;
         public RoomBotMove[] bots;
         public RoomMonster[] monsters;
-        public float yaw, noise, pumpSeconds, verticalFov, aspect;
+        public float yaw, noise, voiceNoise, pumpSeconds, verticalFov, aspect;
         public bool test, voiceReady, requireVoice, playerReady, itemActive;
     }
 

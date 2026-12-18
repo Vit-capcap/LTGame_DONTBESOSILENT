@@ -13,11 +13,9 @@ public class Map003TestPlayer : MonoBehaviour
     private Transform eye;
     private Light torch;
     private Map003HeldView heldView;
-    private Map003Controls controls;
     private Map003PlayerCondition condition;
     private float pitch;
     private float verticalSpeed;
-    private const float JumpCooldown = 1.5f;
     private float nextJumpTime;
     private bool ignoreAimUntilRelease, crawling, sitting;
 
@@ -26,13 +24,12 @@ public class Map003TestPlayer : MonoBehaviour
         map = owner;
         transform.SetParent(map.RuntimeActorGroup("Generated Players"), true);
         body = controller;
-        controls = owner.Controls;
+
         condition = playerCondition;
         ConfigureAnimation();
         eye = new GameObject("Test Camera").transform;
         eye.SetParent(transform, false);
-        eye.localPosition = Vector3.up * (controls.StandHeight-.16f);
-        eye.gameObject.tag = "MainCamera";
+        eye.localPosition = Vector3.up * (PlayerMovementCharaters.Current.standHeight - .16f); eye.gameObject.tag = "MainCamera";
         var camera = eye.gameObject.AddComponent<Camera>();
         camera.nearClipPlane = 0.07f;
         map.ConfigurePlayerVision(camera);
@@ -127,7 +124,7 @@ public class Map003TestPlayer : MonoBehaviour
 
         if (aiming)
         {
-            Vector2 delta = mouse.delta.ReadValue() * controls.MouseSensitivity;
+            Vector2 delta = mouse.delta.ReadValue() * PlayerMovementCharaters.Current.mouseSensitivity;
             pitch = Mathf.Clamp(pitch - delta.y, -85f, 85f);
             eye.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             transform.Rotate(0f, delta.x, 0f);
@@ -137,12 +134,12 @@ public class Map003TestPlayer : MonoBehaviour
         var tuning=PlayerMovementCharaters.Current;
         if (!condition.IsDead && (!map.HudIsOpen || hud?.CurrentPage==Map003Hud.Page.Bag))
         {
-            if(controls.Pressed(controls.stow)) loot.StowSoloItem(transform);
+            if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.stow)) loot.StowSoloItem(transform);
             else
             {
-                if(controls.Pressed(controls.useItem)) loot.UseSoloItem(transform,eye.GetComponent<Camera>());
-                if(controls.Pressed(controls.drop)) loot.DropSoloItem(transform,transform.position);
-                if (controls.Pressed(controls.pickup))
+                if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.useItem)) loot.UseSoloItem(transform,eye.GetComponent<Camera>());
+                if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.drop)) loot.DropSoloItem(transform,transform.position);
+                if (SharedPlayerInput.Down(SharedPlayerInput.Bindings.pickup))
                 {
                     int keys = map.KeysCollected;
                     map.CollectNearby(transform);
@@ -168,21 +165,21 @@ public class Map003TestPlayer : MonoBehaviour
             return;
         }
 
-        if (!map.HudIsOpen && controls.Pressed(controls.interact) && map.TryStartPump(transform))
+        if (!map.HudIsOpen && SharedPlayerInput.Down(SharedPlayerInput.Bindings.interact) && map.TryStartPump(transform))
             animationPlayer.PlayAction("interact");
 
-        float x = Axis(controls.Held(controls.right), controls.Held(controls.left));
-        float z = Axis(controls.Held(controls.forward), controls.Held(controls.backward));
+        float x = Axis(SharedPlayerInput.Held(SharedPlayerInput.Bindings.right), SharedPlayerInput.Held(SharedPlayerInput.Bindings.left));
+        float z = Axis(SharedPlayerInput.Held(SharedPlayerInput.Bindings.forward), SharedPlayerInput.Held(SharedPlayerInput.Bindings.backward));
         if(body.isGrounded)
         {
-            if(controls.Pressed(controls.crawl)) { crawling=!crawling; sitting=false; }
-            if(controls.Pressed(controls.sit)) { sitting=!sitting; crawling=false; }
+            if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.crawl)) { crawling=!crawling; sitting=false; }
+            if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.sit)) { sitting=!sitting; crawling=false; }
         }
         if(sitting && (Mathf.Abs(x)+Mathf.Abs(z)>.01f)) sitting=false;
         bool crouching = !crawling && !sitting && keyboard.leftCtrlKey.isPressed;
         bool low = crawling || sitting || crouching;
-        float height = crawling ? map.PlayerSettings.crawlHeight :
-            sitting || crouching ? controls.CrouchHeight : controls.StandHeight;
+        float height = crawling ? tuning.crawlHeight :
+            sitting || crouching ? tuning.crouchHeight : tuning.standHeight;
         if (!Mathf.Approximately(body.height, height))
         {
             body.height = height;
@@ -193,9 +190,9 @@ public class Map003TestPlayer : MonoBehaviour
         if (body.isGrounded)
         {
             verticalSpeed = -1f;
-            if (!low && tuning.jumpHeight>0f && Time.time >= nextJumpTime && controls.Pressed(controls.jump))
+            if (!low && tuning.jumpHeight>0f && Time.time >= nextJumpTime && SharedPlayerInput.Down(SharedPlayerInput.Bindings.jump))
             {
-                nextJumpTime = Time.time + JumpCooldown;
+                nextJumpTime = Time.time + PlayerMovementCharaters.Current.jumpCooldown;
                 verticalSpeed = Mathf.Sqrt(2f*tuning.gravity*tuning.jumpHeight*condition.JumpHeightMultiplier);
             }
         }
@@ -203,18 +200,17 @@ public class Map003TestPlayer : MonoBehaviour
             verticalSpeed -= tuning.gravity * Time.deltaTime;
 
         var input=Vector2.ClampMagnitude(new Vector2(x,z),1f);
-        float speed = crawling ? tuning.crawlSpeed : crouching ? tuning.crouchSpeed : z>=0 && controls.Held(controls.run) ? tuning.runSpeed : tuning.walkSpeed;
+        float speed = tuning.GroundSpeed(crawling, crouching, z >= 0 && SharedPlayerInput.Held(SharedPlayerInput.Bindings.run));
         float longitudinal = !low && z<0 ? tuning.backwardSpeed : speed;
         bool wet=map.IsWading(transform.position);
-        float surface=wet?tuning.waterMultiplier:1f;
-        if(loot.SoloUses(transform,"slippers")) surface*=map.ItemActions.SlippersSpeedMultiplier;
+        float surface = tuning.GroundMultiplier(wet, loot.SoloUses(transform, "slippers"));
         Vector3 movement = transform.right*(input.x*speed)+transform.forward*(input.y*longitudinal);
         var collision = body.Move((movement*(surface*condition.MoveMultiplier)+Vector3.up*verticalSpeed)*Time.deltaTime);
         bool moving = input.sqrMagnitude > .001f;
         string motion = (collision & CollisionFlags.Below) == 0 || verticalSpeed > 0f ? "jump_air" :
             sitting ? "sit" : crawling ? moving ? "crawl" : "prone_idle" :
             crouching ? moving ? "crouch_walk" : "crouch" :
-            !moving ? "idle" : z < 0f ? "backward" : controls.Held(controls.run) ? "run" : "walk";
+            !moving ? "idle" : z < 0f ? "backward" : SharedPlayerInput.Held(SharedPlayerInput.Bindings.run) ? "run" : "walk";
         animationPlayer.Drive(motion);
         PlayerActionNoise.For(transform).SampleMovement(motion,wet,transform.position);
     }

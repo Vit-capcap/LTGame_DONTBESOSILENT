@@ -27,16 +27,8 @@ namespace PressurePump.Rooms
         {
             terminal=true;
             while(busy) yield return null;
-            string error=null;
-            long responseCode=0;
-            if(RoomFlow.State!=null)
-                yield return RoomFlow.Send(new RoomOrder{op="leave"},value=>error=value,code=>responseCode=code);
-            if(error!=null && responseCode!=403 && responseCode!=404)
-            {
-                status=error;
-                terminal=false;
-                yield break;
-            }
+            if (RoomFlow.State != null)
+                yield return RoomFlow.Send(new RoomOrder { op = "leave" }, _ => { });
             RoomFlow.Forget();
             terminal=SceneNavigation.TryGo(GameScene.MainHub,out status);
         }
@@ -79,19 +71,17 @@ namespace PressurePump.Rooms
                     hint="Dùng phím tương tác tại trạm bơm";
                 else
                 {
-                    var nearby=state.items?.Where(item=>item!=null&&!item.used&&item.carrier==null&&item.p!=null)
+                    var nearby=state.items?.Where(RoomItem.IsOnGround)
                         .OrderBy(item=>(RoomFlow.Vec(item.p)-at).sqrMagnitude).FirstOrDefault();
                     if(nearby!=null&&Map003PickupWithinReach(at, RoomFlow.Vec(nearby.p)))
                     {
-                        string label=nearby.kind=="key"?map3.ItemSettings.KeyNameFor(nearby.keyIndex):
-                            SharedMapItems.DisplayName(nearby, RoundItem(nearby.kind)?.label ?? content.NameOf(nearby.kind));
+                        string label = map3.ItemSettings.ItemName(nearby.kind, nearby.keyIndex);
                         hint="Nhặt · "+label;
                     }
                 }
             }
             var held=owned.FirstOrDefault(item=>item.id==me?.heldItem);
-            string heldCaption=held==null?"Tay trống":"Đang cầm · "+(held.kind=="key"
-                ? map3.ItemSettings.KeyNameFor(held.keyIndex) : RoundItem(held.kind)?.label??content.NameOf(held.kind));
+            string heldCaption=held==null?"Tay trống":"Đang cầm · " + map3.ItemSettings.ItemName(held.kind, held.keyIndex);
             if(held?.kind is "flashlight" or "phone" or "map" or "slippers") heldCaption+=me.heldActive?" · Bật":" · Tắt";
             var huntSettings=map3.GetComponent<Map003Monster>();
             map003Hud.Draw(new Map003Hud.Data
@@ -104,7 +94,7 @@ namespace PressurePump.Rooms
                 elapsedSeconds = state.seconds,
                 clock = $"{(Map003PlanAccepted(state) ? Map003.FormatTime(state.seconds) : "Đang chuẩn bị")}   ·   {state.code}",
                 objective=objective,
-                note=Map003StartupNote(state),
+                note=Map003StartupNote(state) ?? map003ItemProblem,
                 waiting = motor == null && (me == null || active) &&
                     (!string.IsNullOrEmpty(map003StartupProblem) ||
                         (map003PreparationStarted > 0f && Time.unscaledTime - map003PreparationStarted > 6f)),
@@ -120,7 +110,7 @@ namespace PressurePump.Rooms
                 messages=(state.chat??Array.Empty<RoomMessage>()).Where(message=>message!=null)
                     .Select(message=>$"{message.from}: {message.text}"),
                 controls=map3.Controls.GameplaySummary(true),
-                mission=missionId==null?null:task?.label??content.NameOf(missionId),
+                mission = missionId == null ? null : map3.ItemSettings.ItemName(missionId),
                 missionKind=missionId,
                 missionIcon=task?.icon,
                 missionFound=missionId!=null&&owned.Any(item=>item.kind==missionId),
@@ -139,8 +129,7 @@ namespace PressurePump.Rooms
                     return new Map003Hud.Item
                     {
                         id=item.id,kind=item.kind,gold=item.kind=="coin"?group.Sum(copy=>copy.amount):0,
-                        name=item.kind=="key"?map3.ItemSettings.KeyNameFor(item.keyIndex):
-                            SharedMapItems.DisplayName(item, spec?.label ?? content.NameOf(item.kind)),
+                        name = map3.ItemSettings.ItemName(item.kind, item.keyIndex),
                         icon=item.kind=="key"?map3.ItemSettings.KeyIconFor(item.keyIndex):spec?.icon,
                         count=group.Count(),
                         selected=item.id==selected

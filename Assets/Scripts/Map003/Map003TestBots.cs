@@ -1,3 +1,4 @@
+using PressurePump.Player;
 using System;
 using System.Collections.Generic;
 using PressurePump.Rooms;
@@ -103,7 +104,7 @@ internal sealed class Map003TestBots
         node.transform.SetParent(root, false);
         node.transform.SetPositionAndRotation(RoomFlow.Vec(player.p), Quaternion.Euler(0, player.yaw, 0));
         var body = node.AddComponent<CharacterController>();
-        body.height = Mathf.Max(.85f, map.Controls.StandHeight);
+        body.height = Mathf.Max(.85f, PlayerMovementCharaters.Current.standHeight);
         body.center = Vector3.up * (body.height * .5f);
         body.radius = .33f;
         body.stepOffset = Mathf.Min(.4f, body.height * .45f);
@@ -145,14 +146,13 @@ internal sealed class Map003TestBots
         if (agent.waypoint >= agent.route.Length && agent.rethinkAt > now + 1f)
             agent.rethinkAt = now + 1f;
 
-        var controls = map.Controls;
         float injury = wounded ? Map003PlayerCondition.InjuryMultiplier : 1f;
-        float gravity = Mathf.Max(1f, controls.Gravity);
-        float speed = Mathf.Clamp(agent.running ? controls.RunSpeed : controls.WalkSpeed, 0f, 8f) * injury;
+        float gravity = Mathf.Max(1f, PlayerMovementCharaters.Current.gravity);
+        float speed = Mathf.Clamp(agent.running ? PlayerMovementCharaters.Current.runSpeed : PlayerMovementCharaters.Current.walkSpeed, 0f, 8f) * injury;
         if (body.isGrounded && agent.verticalSpeed < 0f) agent.verticalSpeed = -2f;
         if (body.isGrounded && horizontal.sqrMagnitude > 4f && now >= agent.hopAt && !map.OnMonsterStairs(feet))
         {
-            agent.verticalSpeed = Mathf.Sqrt(2f * gravity * Mathf.Max(0f, controls.JumpHeight * injury));
+            agent.verticalSpeed = Mathf.Sqrt(2f * gravity * Mathf.Max(0f, PlayerMovementCharaters.Current.jumpHeight * injury));
             agent.hopAt = now + NextDelay(4f, 8f);
         }
         agent.verticalSpeed -= gravity * deltaTime;

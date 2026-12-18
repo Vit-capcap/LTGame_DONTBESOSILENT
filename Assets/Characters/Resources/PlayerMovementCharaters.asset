@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c624b7fcbdd576d97f19b7a286a9a9e, type: 3}
   m_Name: PlayerMovementCharaters
   m_EditorClassIdentifier: 
-  walkSpeed: 3
-  runSpeed: 7
-  backwardSpeed: 2
+  walkSpeed: 4.2
+  runSpeed: 8
+  backwardSpeed: 2.7
   crouchSpeed: 1.5
   crawlSpeed: 1
   waterMultiplier: 0.65

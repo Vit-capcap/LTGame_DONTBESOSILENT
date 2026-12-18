@@ -9,7 +9,7 @@ namespace PressurePump.Rooms
         private Map003HeldView map003HeldView;
         private int lastMap003Impact;
         private float itemActionAfter;
-        private const float Map003ThrowSeconds=.4f;
+        private const float Map003ThrowSeconds = PlayerActionAudio.FlightDuration;
         private readonly System.Collections.Generic.Dictionary<string,(Vector3 origin,float started,Vector3 landing)>
             map003Throws=new System.Collections.Generic.Dictionary<string,(Vector3,float,Vector3)>();
 
@@ -54,8 +54,7 @@ namespace PressurePump.Rooms
                 }
                 else
                 {
-                    var chest=RoomFlow.State.items.FirstOrDefault(entry=>entry!=null&&entry.chest&&
-                        !entry.used&&entry.carrier==null&&entry.p!=null&&
+                    var chest=RoomFlow.State.items.FirstOrDefault(entry=>RoomItem.IsOnGround(entry)&&entry.chest&&
                         Vector3.Distance(point,RoomFlow.Vec(entry.p))<1.4f&&
                         Vector3.Distance(motor.transform.position,RoomFlow.Vec(entry.p))<=3f);
                     if(chest!=null)

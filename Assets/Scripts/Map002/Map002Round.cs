@@ -25,7 +25,7 @@ namespace PressurePump.MapTwo
         private Map002Hud hud;
         private Map002Player player;
         private Map002Hunt hunt;
-        private Map002TestBots bots;
+        private RoundPatrolBots bots;
         private Map002HeldView heldView;
         private Map002ActionAudio actionAudio;
         private readonly Dictionary<string,int> remoteSoundVersions=new Dictionary<string,int>();
@@ -64,8 +64,9 @@ namespace PressurePump.MapTwo
         private RoomMember Local=>(State?.players??Array.Empty<RoomMember>()).FirstOrDefault(p=>
             Map002Rules.Same(p?.id,online?RoomFlow.Me:"solo"));
         private bool Host=>!online || Map002Rules.Same(State?.host,RoomFlow.Me);
-        private float nextVoiceNoise;
         internal Transform VoiceSource => Alive ? player.transform : null;
+        internal Transform VoiceView => gameplayCamera != null && gameplayCamera.isActiveAndEnabled
+            ? gameplayCamera.transform : null;
 
         private bool Alive=>player!=null&&player.isActiveAndEnabled&&Map002Rules.Active(Local)&&State?.phase=="playing";
 
@@ -83,7 +84,7 @@ namespace PressurePump.MapTwo
             actionAudio=GetComponent<Map002ActionAudio>();
             if(actionAudio==null) actionAudio=gameObject.AddComponent<Map002ActionAudio>();
             hud.Build(this);
-            Map002Input.CursorMode(false);
+            SharedPlayerInput.CursorMode(false);
             const string mapId="Map002";
             online=RoomFlow.State?.map==mapId && RoomFlow.State.phase=="playing";
 #if UNITY_EDITOR
@@ -204,7 +205,8 @@ namespace PressurePump.MapTwo
             {
                 if(online&&(state.players?.Any(member=>member?.bot==true)??false))
                 {
-                    bots??=new Map002TestBots(stage,state.seed);
+                    bots??=new RoundPatrolBots(stage.transform, stage.PatrolCells().Select(stage.Point).ToArray(),
+                        point => stage.OnFloor(point), stage.Traverse, state.seed);
                     bots.Tick(state);
                 }
                 hunt.Host(state,Queue);
@@ -293,7 +295,7 @@ namespace PressurePump.MapTwo
                 model.Build(stage,catalog,outfit,rules.fallbackPlayerPrefab,rules.outfitClips,rules.defaultClips,true);
                 gameplayCamera.transform.SetPositionAndRotation(root.transform.position+Vector3.up*1.66f,root.transform.rotation);
                 var motor=root.AddComponent<Map002Player>();
-                motor.Setup(stage,rules,model,gameplayCamera);
+                motor.Setup(stage,model,gameplayCamera);
                 player=motor;
                 root.GetComponent<AnimationPlayer>()?.MarkLocal(gameplayCamera);
                 root.SetActive(true);
@@ -308,7 +310,7 @@ namespace PressurePump.MapTwo
             if(player==null || !player.gameObject.activeSelf) return;
             player.gameObject.SetActive(false);
             page=Map002Hud.Page.Closed;
-            Map002Input.CursorMode(false);
+            SharedPlayerInput.CursorMode(false);
         }
         private void Spectate(RoomState state,RoomMember me)
         {
@@ -324,7 +326,7 @@ namespace PressurePump.MapTwo
         }
         private RoomOrder Snapshot()
         {
-            var order=new RoomOrder{op="sync",voiceReady=RoomVoice.Current?.Ready==true};
+            var order=new RoomOrder{op="sync"};
             if(Alive)
             {
                 var camera=player.View;
@@ -333,6 +335,7 @@ namespace PressurePump.MapTwo
                 order.camera=Map002Rules.Vec(camera.transform.position);
                 order.facing=Map002Rules.Vec(camera.transform.forward);
                 order.noise=player.Noise;
+                order.voiceNoise=online ? RoomVoice.Current?.SpeechNoise ?? 0f : 0f;
                 if(order.noise>0) order.noisePosition=Map002Rules.Vec(player.NoisePosition);
                 order.soundCue=player.ActionSound;
                 order.soundVersion=player.ActionSoundVersion;
@@ -350,10 +353,8 @@ namespace PressurePump.MapTwo
         {
             busy=true;
             string error=null;
-            if(beforeSync)
-                yield return RoomFlow.Send(Snapshot(),message=>error=message);
-            if(error==null)
-                yield return RoomFlow.Send(order,message=>error=message);
+            yield return RoomFlow.SendRoundOrder(order, beforeSync ? Snapshot : null,
+                () => closing, message => error = message);
             if(error!=null)
             {
                 status=error;
@@ -378,23 +379,23 @@ namespace PressurePump.MapTwo
             if(!Application.isFocused||hud.PhoneInputFocused) return;
             if(page==Map002Hud.Page.Phone)
             {
-                if(Map002Input.Down(KeyCode.F)) Use();
-                if(Map002Input.Down(KeyCode.Z)) Unequip();
+                if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.useItem)) Use();
+                if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.stow)) Unequip();
                 return;
             }
             if(page!=Map002Hud.Page.Closed&&page!=Map002Hud.Page.Bag) return;
-            if(Map002Input.Down(KeyCode.M)) Pick();
-            if(page==Map002Hud.Page.Closed&&Map002Input.Down(KeyCode.R)) InstallKey(state);
-            if(Map002Input.Down(KeyCode.N)) Drop();
-            if(Map002Input.Down(KeyCode.F)) Use();
-            if(Map002Input.Down(KeyCode.Z)) Unequip();
+            if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.pickup)) Pick();
+            if(page==Map002Hud.Page.Closed&&SharedPlayerInput.Down(SharedPlayerInput.Bindings.interact)) InstallKey(state);
+            if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.drop)) Drop();
+            if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.useItem)) Use();
+            if(SharedPlayerInput.Down(SharedPlayerInput.Bindings.stow)) Unequip();
 
             if(!online || !state.test || !Host || !AuthSession.IsAdmin) return;
-            if(Map002Input.Down(KeyCode.F6)) Queue(new RoomOrder{op="test_keys"});
-            if(Map002Input.Down(KeyCode.F7)) Queue(new RoomOrder{op="test_door"});
-            if(Map002Input.Down(KeyCode.F8)) Queue(new RoomOrder{op="test_win"});
-            if(Map002Input.Down(KeyCode.F9)) hunt.Paused=!hunt.Paused;
-            if(Map002Input.Down(KeyCode.F10)) Queue(new RoomOrder{op="test_lose"});
+            if(SharedPlayerInput.Down(KeyCode.F6)) Queue(new RoomOrder{op="test_keys"});
+            if(SharedPlayerInput.Down(KeyCode.F7)) Queue(new RoomOrder{op="test_door"});
+            if(SharedPlayerInput.Down(KeyCode.F8)) Queue(new RoomOrder{op="test_win"});
+            if(SharedPlayerInput.Down(KeyCode.F9)) hunt.Paused=!hunt.Paused;
+            if(SharedPlayerInput.Down(KeyCode.F10)) Queue(new RoomOrder{op="test_lose"});
         }
 
         private int NearbyStation(RoomState state)
@@ -448,7 +449,7 @@ namespace PressurePump.MapTwo
             }
             if(page==Map002Hud.Page.Closed && UnityEngine.EventSystems.EventSystem.current!=null)
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
-            Map002Input.CursorMode(false);
+            SharedPlayerInput.CursorMode(false);
             Redraw();
         }
         private bool Owns(RoomItem item)=>item!=null&&!item.used&&Map002Rules.Same(item.carrier,Local?.id);
@@ -635,20 +636,6 @@ namespace PressurePump.MapTwo
             phoneNotice=$"{latest.from} · {latest.text}";
             phoneNoticeUntil=Time.unscaledTime+7;
         }
-        public void ReportVoiceActivity(float energy)
-        {
-            var source = VoiceSource;
-            float now = Time.unscaledTime;
-            if (!online || source == null || hunt == null || now < nextVoiceNoise) return;
-
-            nextVoiceNoise = now + .8f;
-            var at = Map002Rules.Vec(source.position);
-            float noise = Mathf.Clamp(energy, .55f, 1f);
-            if (Host)
-                hunt.HearImpact(new RoomImpact { kind = "voice_noise", player = Local.id, p = at, noise = noise });
-            else
-                Queue(new RoomOrder { op = "voice_noise", p = at, noise = noise });
-        }
         public void Retry() { status=null; nextSync=nextPlan=retryAt=nextNavigation=0; Redraw(); }
         public void RestartSolo()
         {
@@ -668,10 +655,8 @@ namespace PressurePump.MapTwo
         {
             closing=true;
             while(busy) yield return null;
-            string reason=null;
             if(online && RoomFlow.State!=null && AuthSession.IsSignedIn)
-                yield return RoomFlow.Send(new RoomOrder{op="leave"},error=>reason=error);
-            if(reason!=null) { status=reason; closing=false; yield break; }
+                yield return RoomFlow.Send(new RoomOrder { op = "leave" }, _ => { });
             RoomFlow.Forget();
             closing=SceneNavigation.TryGo(AuthSession.IsSignedIn?GameScene.MainHub:GameScene.Auth,out status);
         }
@@ -684,7 +669,7 @@ namespace PressurePump.MapTwo
             float best=float.PositiveInfinity;
             foreach(var item in State?.items??Array.Empty<RoomItem>())
             {
-                if(!IsGroundPickup(item)||item.chest!=chestOnly||
+                if(!RoomItem.IsOnGround(item)||item.chest!=chestOnly||
                     flights.ContainsKey(item.id)||!Map002Rules.PickupNear(feet,item.p)) continue;
                 Vector3 anchor=stage.Items.VisualPosition(stage,item);
                 Vector3 point=items.TryGetValue(item.id,out var node)&&pickupCenters.TryGetValue(item.id,out var center)?
@@ -701,9 +686,6 @@ namespace PressurePump.MapTwo
             return nearest;
         }
 
-        private static bool IsGroundPickup(RoomItem item)=>item!=null&&!item.used&&item.p!=null&&
-            !string.IsNullOrEmpty(item.id)&&string.IsNullOrEmpty(item.carrier);
-
         private void RenderItems(RoomState state)
         {
             var me=Local;
@@ -714,7 +696,7 @@ namespace PressurePump.MapTwo
             foreach(var item in state.items??Array.Empty<RoomItem>())
             {
                 if(item==null||string.IsNullOrEmpty(item.id)) continue;
-                bool visible=IsGroundPickup(item);
+                bool visible=RoomItem.IsOnGround(item);
                 if(items.TryGetValue(item.id,out var existing) && visible && renderedChests.Contains(item.id)!=item.chest)
                 {
                     existing.SetActive(false); Destroy(existing); items.Remove(item.id); renderedChests.Remove(item.id);
@@ -785,8 +767,7 @@ namespace PressurePump.MapTwo
                 {
                     if(checkLabels)
                     {
-                        string name=item.kind=="key"?Map002Hud.Name(stage,item):
-                        SharedMapItems.PickupName(item.kind,Map002Hud.Name(stage,item));
+                        string name = Map002Hud.Name(stage, item);
                         bool target=Map002Rules.Same(missionId,item.kind);
                         Color color=target?hud.amber:stage.Items.pickupLabelColor;
                         if(label.text!=name) label.text=name;
@@ -838,7 +819,7 @@ namespace PressurePump.MapTwo
         }
         private void UpdateMarker(RoomMember member,Map002Avatar avatar)
         {
-            var silhouette=avatar.GetComponent<Map002TeamSilhouette>();
+            var silhouette=avatar.GetComponent<SharedTeamSilhouette>();
             bool show=Alive&&Local.heldActive&&Local.held=="map"&&Map002Rules.Active(member);
             if(show)
             {
@@ -851,7 +832,7 @@ namespace PressurePump.MapTwo
                 var shader=Resources.Load<Shader>("Map002TeamMarker");
                 if(!shader) return;
                 if(!markerMaterial) markerMaterial=new Material(shader);
-                silhouette=avatar.gameObject.AddComponent<Map002TeamSilhouette>();
+                silhouette=avatar.gameObject.AddComponent<SharedTeamSilhouette>();
                 silhouette.Build(markerMaterial);
             }
             if(silhouette==null) return;
@@ -867,21 +848,8 @@ namespace PressurePump.MapTwo
             return ClearView(gameplayCamera.transform.position,point);
         }
 
-        private bool ClearView(Vector3 origin,Vector3 point)
-        {
-            Vector3 delta=point-origin;
-            if(delta.sqrMagnitude<.0001f) return true;
-            int count=Physics.RaycastNonAlloc(origin,delta.normalized,visibilityHits,delta.magnitude,
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
-            if(count==visibilityHits.Length)
-                return !Physics.RaycastAll(origin,delta.normalized,delta.magnitude,Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore).Any(hit=>BlocksTeamView(hit.collider));
-            for(int i=0;i<count;i++)
-                if(BlocksTeamView(visibilityHits[i].collider)) return false;
-            return true;
-        }
-
-        private bool BlocksTeamView(Collider collider)=>collider!=null&&!collider.transform.IsChildOf(actors);
+        private bool ClearView(Vector3 origin, Vector3 point) =>
+            RoundVisibility.ClearView(origin, point, actors, visibilityHits);
 
         private void RedrawLimited()
         {
@@ -922,7 +890,7 @@ namespace PressurePump.MapTwo
         private void OnDestroy()
         {
             if(markerMaterial) Destroy(markerMaterial);
-            if(Application.isPlaying) Map002Input.CursorMode(false);
+            if(Application.isPlaying) SharedPlayerInput.CursorMode(false);
         }
     }
 }

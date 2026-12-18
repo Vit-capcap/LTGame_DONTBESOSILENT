@@ -132,7 +132,7 @@ namespace PressurePump.Rooms
         private void ReturnToHub()
         {
             if (RoomFlow.State == null) Go(GameScene.MainHub);
-            else Send(new RoomOrder { op = "leave" }, () => Go(GameScene.MainHub), clearIfGone: true);
+            else Send(new RoomOrder { op = "leave" }, () => Go(GameScene.MainHub), leaveLocally: true);
         }
 
         private void Go(GameScene scene)
@@ -141,13 +141,13 @@ namespace PressurePump.Rooms
             RefreshResult();
         }
 
-        private void Send(RoomOrder order, Action success = null, bool quiet = false, bool clearIfGone = false)
+        private void Send(RoomOrder order, Action success = null, bool quiet = false, bool leaveLocally = false)
         {
             if (!Busy && (!quiet || !polling))
-                StartCoroutine(SendOrder(order, success, quiet, clearIfGone));
+                StartCoroutine(SendOrder(order, success, quiet, leaveLocally));
         }
 
-        private IEnumerator SendOrder(RoomOrder order, Action success, bool quiet, bool clearIfGone)
+        private IEnumerator SendOrder(RoomOrder order, Action success, bool quiet, bool leaveLocally)
         {
             if (quiet) polling = true;
             else
@@ -167,14 +167,14 @@ namespace PressurePump.Rooms
             if (error == null)
             {
                 if (!quiet) status = "";
-                success?.Invoke();
+                if (!leaveLocally) success?.Invoke();
             }
             else if (!quiet || string.IsNullOrEmpty(status)) status = error;
 
-            if ((clearIfGone || quiet) && responseCode is (403 or 404))
+            if ((leaveLocally && order.op == "leave") || (quiet && responseCode is (403 or 404)))
             {
                 RoomFlow.Forget();
-                if (clearIfGone) success?.Invoke();
+                if (leaveLocally) success?.Invoke();
             }
             RefreshResult();
         }

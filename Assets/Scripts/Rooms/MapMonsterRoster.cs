@@ -75,7 +75,7 @@ namespace PressurePump.Rooms
         {
             if(map=="Map002") return new Species{label="Quái săn bằng mắt",detection=Detection.Sight,
                 count=5,sightRange=72,fieldOfView=108,hearingRange=0,patrolSpeed=2.8f,chaseSpeed=5.8f};
-            if(map=="Map003") return new Species{label="Quái đứng yên khi bị nhìn",detection=Detection.Watched,
+            if(map=="Map003") return new Species{label="Quái Tượng",detection=Detection.Watched,
                 count=14,sightRange=27,patrolSpeed=1.5f,chaseSpeed=2.35f,hearingRange=0};
             return new Species{label="Quái săn tiếng động"};
         }
@@ -112,85 +112,57 @@ namespace PressurePump.Rooms
         internal static List<Slot> Layout(Species[] types,int seed,IReadOnlyList<Vector3> points,
             global::Map003 map3,MapMonsterRoster roster,Transform[] legacyPoints=null,IReadOnlyList<Vector3> preferred=null)
         {
-            var result=new List<Slot>();
-            var random=new System.Random(seed^731);
-            var choices=(preferred!=null&&preferred.Count>0?preferred:points).Distinct().OrderBy(_=>random.Next()).ToArray();
-            int nextPoint=0;
-            var map003 = map3?.MonsterSettings;
-            int perRoom = map003 != null ? Mathf.Clamp(map003.monstersPerRoom,0,8) :
-                roster!=null&&roster.useSceneRoster?Mathf.Clamp(roster.monstersPerRoom,1,8):2;
-            var dark=map3?.Rooms?.Where(room=>room?.bounds!=null).ToArray();
-            bool useDark=dark!=null&&dark.Length>0;
-            var limits = new Dictionary<global::Map003.DarkRoom,int>();
-            if(useDark)
+            if (map3 != null) return LayoutMap003(types, map3, roster, seed, legacyPoints);
+
+            var random = new System.Random(seed ^ 731);
+            var result = new List<Slot>();
+            var choices = (preferred != null && preferred.Count > 0 ? preferred : points)
+                .Distinct().OrderBy(_ => random.Next()).ToArray();
+            int nextPoint = 0;
+            for (int type = 0; type < types.Length; type++)
             {
-                var ordered=map3.MonsterSpawns.Select(point=>point.room).Where(room=>room?.bounds!=null).Distinct().ToArray();
-                if (map003 != null)
+                var species = types[type];
+                if (species == null) continue;
+                for (int index = 0; index < species.count && result.Count < MaxMonsters; index++)
                 {
-                    var markedRooms = types.Where(type => type != null)
-                        .SelectMany(type => type.spawnPoints ?? Array.Empty<Transform>())
-                        .Where(marker => marker != null)
-                        .Select(marker => dark.FirstOrDefault(room => room.Contains(marker.position)));
-                    foreach (var entry in map003.perRoomOverrides ?? Array.Empty<global::Map003Monster.RoomCount>())
-                    {
-                        if (entry == null || entry.room < 1 || entry.room > map3.Rooms.Count) continue;
-                        var room = map3.Rooms[entry.room - 1];
-                        if (room != null) limits[room] = Mathf.Clamp(entry.count, 0, 8);
-                    }
-                    ordered = limits.Keys.Where(room => Capacity(room) > 0)
-                        .Concat(markedRooms.Where(room => room != null))
-                        .Concat(dark.OrderBy(_ => random.Next())).Where(room => Capacity(room) > 0).Distinct().ToArray();
-                }
-                else if (ordered.Length == 0 || roster != null && roster.useSceneRoster)
-                    ordered = dark.OrderBy(_ => random.Next()).ToArray();
-                int requested=map003!=null?map003.occupiedRooms:roster!=null&&roster.useSceneRoster?roster.darkRoomsWithMonsters:7;
-                int explicitRooms = limits.Count(entry => entry.Value > 0);
-                dark=ordered.Take(Mathf.Clamp(Mathf.Max(requested, explicitRooms),0,9)).ToArray();
-            }
-            var occupancy=new Dictionary<global::Map003.DarkRoom,int>();
-            for(int type=0;type<types.Length;type++)
-            {
-                var species=types[type];
-                if(species==null) continue;
-                for(int i=0;i<Mathf.Clamp(species.count,0,MaxMonsters)&&result.Count<MaxMonsters;i++)
-                {
-                    var manual=At(species.spawnPoints,i)??At(legacyPoints,result.Count);
-                    global::Map003.DarkRoom room=null;
-                    Vector3 position;
-                    if(useDark)
-                    {
-                        if(manual!=null)
-                            room=dark.FirstOrDefault(candidate=>candidate.Contains(manual.position)&&
-                                (map003 == null || IsNearRearSpawn(candidate, manual.position)) &&
-                                (!occupancy.TryGetValue(candidate,out int count)||count<Capacity(candidate)));
-                        if(room==null)
-                        {
-                            manual=null;
-                            room=dark.FirstOrDefault(candidate=>!occupancy.TryGetValue(candidate,out int count)||count<Capacity(candidate));
-                        }
-                        if(room==null) continue;
-                        occupancy.TryGetValue(room,out int used);
-                        if(used>=Capacity(room)) continue;
-                        position=manual!=null?manual.position:DarkSpawn(room,used);
-                        occupancy[room]=used+1;
-                    }
-                    else
-                    {
-                        if(manual==null&&choices.Length==0) continue;
-                        position=manual!=null?manual.position:choices[nextPoint++%choices.Length];
-                    }
-                    result.Add(new Slot(species,type,position,room));
+                    var manual = At(species.spawnPoints, index) ?? At(legacyPoints, result.Count);
+                    if (manual == null && choices.Length == 0) continue;
+                    Vector3 position = manual != null ? manual.position : choices[nextPoint++ % choices.Length];
+                    result.Add(new Slot(species, type, position));
                 }
             }
             return result;
+        }
 
-            int Capacity(global::Map003.DarkRoom room) => limits.TryGetValue(room, out int count) ? count : perRoom;
+        private static List<Slot> LayoutMap003(Species[] types, global::Map003 map, MapMonsterRoster roster,
+            int seed, Transform[] legacyPoints)
+        {
+            var slots = new List<Slot>();
+            var available = types.Select((species, index) => (species, index))
+                .Where(type => type.species != null && type.species.count > 0).ToArray();
+            if (available.Length == 0)
+            {
+                var fallback = Types(roster, new[] { DefaultFor("Map003") });
+                available = new[] { (species: fallback.FirstOrDefault(type => type != null) ?? DefaultFor("Map003"), index: 0) };
+            }
+            var appearance = available.SelectMany(type => Enumerable.Repeat(type, Mathf.Min(type.species.count, MaxMonsters))).ToArray();
+            if (appearance.Length == 0) appearance = available;
+
+            foreach (var room in map.PickMonsterRooms(seed))
+                for (int index = 0; index < global::Map003Monster.MonstersInOccupiedRoom; index++)
+                {
+                    var type = appearance[slots.Count % appearance.Length];
+                    var markers = (type.species.spawnPoints ?? Array.Empty<Transform>())
+                        .Concat(legacyPoints ?? Array.Empty<Transform>());
+                    var manual = markers.FirstOrDefault(marker => marker != null && room.Contains(marker.position) &&
+                        slots.All(slot => (slot.position - marker.position).sqrMagnitude > .01f));
+                    Vector3 position = manual != null ? manual.position : DarkSpawn(room, index);
+                    slots.Add(new Slot(type.species, type.index, position, room));
+                }
+            return slots;
         }
 
         private static Transform At(Transform[] points,int index)=>points!=null&&index<points.Length?points[index]:null;
-
-        private static bool IsNearRearSpawn(global::Map003.DarkRoom room, Vector3 point) =>
-            room.rearSpawns == null || room.rearSpawns.Any(marker => marker != null && (marker.position - point).sqrMagnitude <= 49f);
 
         private static Vector3 DarkSpawn(global::Map003.DarkRoom room,int index)
         {
@@ -293,7 +265,11 @@ namespace PressurePump.Rooms
             localAi.Tick(localState,order=>
             {
                 if(localState.map=="Map003"&&order.op=="hit"&&testPlayer!=null)
+                {
                     map003Runtime?.ApplySoloMonsterHit(testPlayer);
+                    player.dead = testPlayer.GetComponent<global::Map003PlayerCondition>()?.IsDead == true;
+                    localAi.CompleteMap003Hit(order, localState);
+                }
             });
         }
 
