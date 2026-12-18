@@ -23,6 +23,26 @@ namespace PressurePump.Rooms
         private float nextPoll, nextSceneAttempt;
         private RoomEquipmentView supplies;
         private string selectedMap, selectedTitle;
+        private static bool privateEntryPending;
+        private static string privateRoomCode;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetEntry()
+        {
+            privateEntryPending = false;
+            privateRoomCode = null;
+        }
+
+        internal static void PreparePrivateEntry() => privateEntryPending = true;
+        internal static void CancelPrivateEntry() => privateEntryPending = false;
+
+        internal bool IsPrivateRoom(RoomState state) => state != null && state.host == RoomFlow.Me &&
+            !string.IsNullOrEmpty(privateRoomCode) && state.code == privateRoomCode;
+
+        internal static bool CanEditBots(RoomState state) => state?.phase == "waiting" &&
+            state.host == RoomFlow.Me && state.map is ("Map001" or "Map002" or "Map003");
+
+        internal string ServerAddress => AuthSession.ServerUrl ?? "";
 
         internal bool Busy => busy || returning;
         public Transform BakedLobby => bakedLobby;
@@ -48,7 +68,7 @@ namespace PressurePump.Rooms
         public void FrameLobbyCamera(Camera camera)
         {
             if (!Application.isPlaying && bakedLobby != null && LobbyContent != null && camera != null)
-                LobbyStage.FrameCamera(camera, bakedLobby, LobbyContent, bakedSeats);
+                LobbyStage.FrameCamera(camera, bakedLobby, LobbyContent);
         }
 
         public enum PreviewPanel { Overview, Rules, Equipment, Search, All }
@@ -73,6 +93,16 @@ namespace PressurePump.Rooms
         {
             if (results) return;
 
+            bool startPrivate = privateEntryPending;
+            privateEntryPending = false;
+            if (startPrivate)
+            {
+                // Starting from MainHub is a new map selection, never a room resume.
+                RoomFlow.Forget();
+                privateRoomCode = null;
+            }
+
+            RemoveSavedLobbyPreviews();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             content = LobbyContent ?? RoundContent.Load();
@@ -88,7 +118,35 @@ namespace PressurePump.Rooms
                 : new LobbyStage(transform, content);
             view = new LobbyView(this, content);
             Show();
-            if (RoomFlow.State == null) CreateRoom();
+            if (RoomFlow.State == null) CreatePrivateRoom();
+        }
+
+        private void RemoveSavedLobbyPreviews()
+        {
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
+                {
+                    bool marked = canvas.name.StartsWith(LobbyView.PreviewName, StringComparison.Ordinal);
+                    bool oldPreview = canvas.GetComponentsInChildren<UnityEngine.UI.Text>(true)
+                        .Any(label => label.text == LobbyView.PreviewStatus);
+                    if (!marked && !oldPreview) continue;
+
+                    // The old editor preview could have been saved in the scene.
+                    // Disable it immediately so it cannot cover the live lobby.
+                    if (transform == canvas.transform || transform.IsChildOf(canvas.transform))
+                    {
+                        canvas.enabled = false;
+                        var raycaster = canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+                        if (raycaster != null) raycaster.enabled = false;
+                    }
+                    else
+                    {
+                        canvas.gameObject.SetActive(false);
+                        Destroy(canvas.gameObject);
+                    }
+                }
+            }
         }
 
         private void Update()
@@ -167,16 +225,42 @@ namespace PressurePump.Rooms
             Show();
         }
 
-        internal void CreateRoom(bool test = false)
+        internal void CreateRoom(bool test = false) => CreateSelectedRoom(false, test);
+        internal void CreatePrivateRoom() => CreateSelectedRoom(true, false);
+
+        private void CreateSelectedRoom(bool privateRoom, bool test)
         {
-            var state = RoomFlow.State;
-            string map = state?.map ?? selectedMap;
-            string title = map == "Map003" ? "Map003" : state?.mapTitle ?? (map == selectedMap ? selectedTitle : null);
-            Send(new RoomOrder { op = "create", map = map, mapTitle = title, test = test }, ResetLocalRoom);
+            Send(new RoomOrder
+            {
+                op = "create", map = selectedMap, mapTitle = selectedTitle,
+                item = privateRoom ? "solo" : null, test = test
+            }, () =>
+            {
+                privateRoomCode = privateRoom ? RoomFlow.State?.code : null;
+                ResetLocalRoom();
+            });
         }
 
-        internal void JoinRoom(string code)
+        private static bool TryServerAddress(string value, out Uri uri)
         {
+            return Uri.TryCreate(value?.Trim(), UriKind.Absolute, out uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
+                string.IsNullOrEmpty(uri.UserInfo) && uri.AbsolutePath == "/" &&
+                string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment);
+        }
+
+        internal void JoinRoom(string address, string code)
+        {
+            if (!TryServerAddress(address, out var target) ||
+                !TryServerAddress(ServerAddress, out var current) ||
+                Uri.Compare(target, current, UriComponents.SchemeAndServer, UriFormat.SafeUnescaped,
+                    StringComparison.OrdinalIgnoreCase) != 0)
+            {
+                status = "Địa chỉ không khớp máy chủ đang đăng nhập. Hãy dùng đúng URL API của người mời.";
+                Show();
+                return;
+            }
+
             if (string.IsNullOrEmpty(code) || code.Length != 6 || code.Any(c => c < '0' || c > '9')) return;
             if (code == RoomFlow.State?.code)
             {
@@ -184,7 +268,12 @@ namespace PressurePump.Rooms
                 Show();
                 return;
             }
-            Send(new RoomOrder { op = "join", code = code }, ResetLocalRoom);
+            // Keep the authenticated client on its configured origin.
+            Send(new RoomOrder { op = "join", code = code, text = target.GetLeftPart(UriPartial.Authority) }, () =>
+            {
+                privateRoomCode = null;
+                ResetLocalRoom();
+            });
         }
 
         private void ResetLocalRoom()
@@ -196,19 +285,34 @@ namespace PressurePump.Rooms
         internal void ToggleBot(int slot,string outfit)
         {
             var state=RoomFlow.State;
-            if(state==null||!RoomFlow.IsHost||!RoomFlow.SupportsBots(state.map)||state.phase!="waiting"||slot<0||slot>3) return;
-            var member=Array.Find(state.players,player=>player!=null&&player.slot==slot);
+            if (!CanEditBots(state) || slot < 0 || slot > 3) return;
+            var member = Array.Find(state.players ?? Array.Empty<RoomMember>(),
+                player => player != null && player.slot == slot);
             if(member!=null&&!member.bot) return;
             Send(new RoomOrder{op=member==null?"add_bot":"remove_bot",machineIndex=slot,item=outfit});
+        }
+
+        internal static bool GuestsReady(RoomState state)
+        {
+            return state != null && (state.test || (state.players ?? Array.Empty<RoomMember>())
+                .All(player => player == null || player.bot || player.id == state.host || player.playerReady));
         }
 
         internal void ToggleReady()
         {
             var state = RoomFlow.State;
-            if (state?.phase != "waiting") return;
-            var local = Array.Find(state.players, player => player.id == RoomFlow.Me);
+            if (Busy || state?.phase != "waiting") return;
+            var local = Array.Find(state.players ?? Array.Empty<RoomMember>(),
+                player => player != null && !player.bot && player.id == RoomFlow.Me);
             if (local == null) return;
-            Send(new RoomOrder { op = "ready", playerReady = !local.playerReady, voiceReady = RoomVoice.Current?.Ready == true });
+            bool voiceReady = RoomVoice.Current?.Ready == true;
+            if (state.host == local.id)
+            {
+                if (!GuestsReady(state)) return;
+                Send(new RoomOrder { op = "start", voiceReady = voiceReady });
+                return;
+            }
+            Send(new RoomOrder { op = "ready", playerReady = !local.playerReady, voiceReady = voiceReady });
         }
 
         internal void ResetRound() => Send(new RoomOrder { op = "reset" });

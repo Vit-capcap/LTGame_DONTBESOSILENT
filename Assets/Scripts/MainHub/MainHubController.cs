@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using PressurePump.Auth;
 using PressurePump.Navigation;
+using PressurePump.Rooms;
 using UnityEngine;
 
 namespace PressurePump.Hub
@@ -34,7 +35,7 @@ namespace PressurePump.Hub
         {
             new MapCard("Map001", "Map001", "Cơ bản", "Di chuyển yên lặng qua vùng ngập nước.", "Map001"),
             new MapCard("Map002", "Map002", "Khó", "Tìm đường trong mê cung và tận dụng các vùng khuất.", "Map002"),
-            new MapCard("Map003", "Map003", "Rất khó", "Tìm ba chìa khóa và khởi động máy bơm.", "Map003")
+            new MapCard("Map003", "Trạm bơm áp lực", "Rất khó", "Tìm ba chìa khóa và khởi động máy bơm.", "Map003-Tram-Bom-Ap-Luc")
         };
         [SerializeField] private Tab previewWindow = Tab.Home;
 
@@ -64,13 +65,6 @@ namespace PressurePump.Hub
 
         public void EnsureScene()
         {
-            foreach (var map in maps ?? Array.Empty<MapCard>())
-                if (map?.id == "Map003")
-                {
-                    map.title = "Map003";
-                    map.scene = "Map003";
-                }
-
             if (!TryGetComponent(out stage))
                 stage = gameObject.AddComponent<MainHubStage>();
             if (Application.isPlaying)
@@ -239,7 +233,7 @@ namespace PressurePump.Hub
 
             purchaseRequest = null;
             confirmBuy = false;
-            yield return Fetch($"Đã mua {quantity} × {PressurePump.Items.SharedMapItems.PickupName(item.id, item.name)}.");
+            yield return Fetch($"Đã mua {quantity} × {item.name}.");
         }
 
         private void SaveProfile()
@@ -272,10 +266,12 @@ namespace PressurePump.Hub
             MainHubSelection.MapScene = SceneNavigation.MapSceneName(selectedMap.id, selectedMap.scene);
             MainHubSelection.OutfitId = VisibleOutfit;
 
+            RoomScreens.PreparePrivateEntry();
             if (SceneNavigation.TryGo(GameScene.Lobby, out string error))
                 Busy(true, "Đang mở sảnh phòng…");
             else
             {
+                RoomScreens.CancelPrivateEntry();
                 MainHubSelection.MapId = oldMap;
                 MainHubSelection.MapTitle = oldTitle;
                 MainHubSelection.MapScene = oldScene;

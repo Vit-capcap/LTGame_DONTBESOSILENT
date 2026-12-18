@@ -14,6 +14,9 @@ namespace PressurePump.Rooms
 {
     internal sealed class LobbyView
     {
+        internal const string PreviewName = "Lobby · Xem trước giao diện";
+        internal const string PreviewStatus = "Dữ liệu mẫu để xem bố cục Lobby.";
+
         private enum Panel { Chat, Search, Rules, Equipment }
 
         private readonly RoomScreens actions;
@@ -24,8 +27,8 @@ namespace PressurePump.Rooms
         private readonly Text title, mapId, code, size, voiceStatus, status, chatNote, searchNote;
         private readonly Button[] botButtons=new Button[4];
         private readonly Text[] seatNames = new Text[4], seatMic = new Text[4];
-        private readonly InputField roomCode, message;
-        private readonly Button readyButton, reset, hostRoom, testRoom, mic, join, send;
+        private readonly InputField roomCode, roomAddress, message;
+        private readonly Button readyButton, reset, hostRoom, soloRoom, copyInvite, testRoom, mic, join, send;
         private readonly ScrollRect chatScroll, equipmentScroll;
         private readonly Text equipmentTotals;
         private readonly MainHubCharacterCatalog productCatalog;
@@ -67,7 +70,8 @@ namespace PressurePump.Rooms
             screen = ui.GetComponent<RectTransform>();
             if (preview)
             {
-                ui.name = "Lobby · Xem trước giao diện";
+                ui.name = PreviewName;
+                ui.tag = "EditorOnly";
                 ui.GetComponent<GraphicRaycaster>().enabled = false;
             }
             var canvas = ui.GetComponent<Canvas>();
@@ -87,10 +91,11 @@ namespace PressurePump.Rooms
             title = Label(header, "Tên màn", 22, 35, 1000, 46, "", 36, content.lobbyText, bold: true);
             Label(header, "Nhãn mã phòng", 1102, 17, 205, 20, "MÃ PHÒNG", 13, muted, bold: true);
             code = Label(header, "Mã phòng", 1101, 37, 195, 42, "------", 31, content.lobbyText, bold: true);
-            ActionButton(header, "Sao chép", 1310, 44, 99, 34, () =>
+            copyInvite = ActionButton(header, "Sao chép", 1310, 44, 99, 34, () =>
             {
-                string id = RoomFlow.State?.code;
-                if (!string.IsNullOrEmpty(id)) GUIUtility.systemCopyBuffer = id;
+                var room = RoomFlow.State;
+                if (room != null && !room.test && !actions.IsPrivateRoom(room))
+                    GUIUtility.systemCopyBuffer = $"{actions.ServerAddress}\n{room.code}";
             });
             ActionButton(header, "Tìm phòng", 1419, 26, 109, 52, () => SetPanel(Panel.Search), true);
 
@@ -107,7 +112,8 @@ namespace PressurePump.Rooms
             });
             mic = ActionButton(sidebar, "Bật mic", 19, 290, 258, 44, actions.ToggleMic, true);
             voiceStatus = Label(sidebar, "Trạng thái mic", 20, 340, 252, 54, "", 15, muted);
-            hostRoom = ActionButton(sidebar, "Tạo phòng", 19, 412, 258, 40, () => actions.CreateRoom());
+            soloRoom = ActionButton(sidebar, "Chơi riêng", 19, 402, 123, 43, actions.CreatePrivateRoom);
+            hostRoom = ActionButton(sidebar, "Tạo phòng chung", 148, 402, 129, 43, () => actions.CreateRoom());
             testRoom = ActionButton(sidebar, "Phòng kiểm thử admin", 19, 461, 258, 37, () => actions.CreateRoom(true));
             ActionButton(sidebar, "Về MainHub", 19, 513, 258, 39, actions.ReturnToHub);
 
@@ -130,7 +136,9 @@ namespace PressurePump.Rooms
 
             search = PanelBox("Tìm phòng", right, 0, 0, 360, 571);
             Label(search, "Tiêu đề tìm phòng", 18, 16, 324, 39, "Tìm phòng", 25, content.lobbyText, bold: true);
-            roomCode = Input(search, "Mã 6 chữ số", 18, 72, 324, 55, 6, "Nhập 6 chữ số");
+            roomAddress = Input(search, "Địa chỉ máy chủ", 18, 67, 324, 48, 256, "URL/IP từ chủ phòng");
+            roomAddress.onValueChanged.AddListener(_ => UpdateJoin());
+            roomCode = Input(search, "Mã 6 chữ số", 18, 123, 324, 47, 6, "Nhập mã 6 chữ số");
             roomCode.contentType = InputField.ContentType.IntegerNumber;
             roomCode.onValueChanged.AddListener(value =>
             {
@@ -142,7 +150,7 @@ namespace PressurePump.Rooms
             for (int i = 0; i < 9; i++)
             {
                 string digit = (i + 1).ToString();
-                ActionButton(search, digit, 18 + i % 3 * 109, 146 + i / 3 * 65, 106, 56, () => Digit(digit));
+                ActionButton(search, digit, 18 + i % 3 * 109, 183 + i / 3 * 52, 106, 46, () => Digit(digit));
             }
             ActionButton(search, "Xóa", 18, 341, 106, 56, () =>
             {
@@ -150,7 +158,7 @@ namespace PressurePump.Rooms
             });
             ActionButton(search, "0", 127, 341, 106, 56, () => Digit("0"));
             ActionButton(search, "Hủy", 236, 341, 106, 56, OpenChat);
-            join = ActionButton(search, "Vào phòng", 18, 417, 324, 52, () => actions.JoinRoom(roomCode.text), true);
+            join = ActionButton(search, "Vào phòng", 18, 417, 324, 52, () => actions.JoinRoom(roomAddress.text, roomCode.text), true);
             searchNote = Label(search, "Kết quả tìm phòng", 18, 481, 324, 59, "", 17, muted);
 
             rules = PanelBox("Luật chơi", right, 0, 0, 360, 571);
@@ -203,15 +211,11 @@ namespace PressurePump.Rooms
         {
             var state = new RoomState
             {
-                map = map, phase = "waiting", code = "482615", host = "preview-host",
-                players = new[]
-                {
-                    new RoomMember { id = "preview-host", name = "Chủ phòng", slot = 0, voiceReady = true, playerReady = true },
-                    new RoomMember { id = "preview-guest", name = "Đồng đội", slot = 1, voiceReady = true }
-                },
-                chat = new[] { new RoomMessage { from = "Đồng đội", text = "Mình đã bật mic." } }
+                map = map, phase = "waiting", host = "preview-host",
+                players = new[] { new RoomMember { id = "preview-host", name = "Chủ phòng (xem trước)", slot = 0 } },
+                chat = Array.Empty<RoomMessage>()
             };
-            Refresh(state, map, null, "Dữ liệu mẫu để xem bố cục Lobby.", false);
+            Refresh(state, map, null, PreviewStatus, false);
             SetPanel(tab switch
             {
                 RoomScreens.PreviewPanel.Search => Panel.Search,
@@ -219,10 +223,10 @@ namespace PressurePump.Rooms
                 RoomScreens.PreviewPanel.Equipment => Panel.Equipment,
                 _ => Panel.Chat
             });
-            roomCode.SetTextWithoutNotify(state.code);
-            Caption(readyButton, "Sẵn sàng");
-            voiceStatus.text = "Mic đã kết nối";
+            Caption(readyButton, "Bắt đầu");
+            voiceStatus.text = "Xem trước giao diện";
             readyButton.gameObject.SetActive(true);
+            readyButton.interactable = false;
             ShowEquipment(new RoomEquipmentView
             {
                 offers = new[]
@@ -256,7 +260,7 @@ namespace PressurePump.Rooms
             search.gameObject.SetActive(next == Panel.Search);
             rules.gameObject.SetActive(next == Panel.Rules);
             equipment.gameObject.SetActive(next == Panel.Equipment);
-            if (next == Panel.Search) searchNote.text = "Nhập mã phòng của bạn bè.";
+            if (next == Panel.Search) searchNote.text = "Nhập URL/IP máy chủ và mã 6 số mà chủ phòng gửi.";
             UpdateJoin();
         }
 
@@ -265,7 +269,12 @@ namespace PressurePump.Rooms
             if (roomCode.text.Length < 6) roomCode.text += digit;
         }
 
-        private void UpdateJoin() => join.interactable = !actions.Busy && roomCode.text.Length == 6;
+        private void UpdateJoin()
+        {
+            if (join != null)
+                join.interactable = !actions.Busy && roomCode.text.Length == 6 &&
+                    !string.IsNullOrWhiteSpace(roomAddress.text);
+        }
         private void SendMessage() => actions.SendChat(message.text);
 
         public void Refresh(RoomState state, string selectedMap, string selectedTitle, string error, bool busy)
@@ -279,7 +288,9 @@ namespace PressurePump.Rooms
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = 18;
             title.resizeTextMaxSize = 36;
-            code.text = room ?? "------";
+            bool privateRoom = actions.IsPrivateRoom(state);
+            code.text = privateRoom ? "RIÊNG" : room ?? "------";
+            copyInvite.gameObject.SetActive(state != null && !state.test && !privateRoom);
             if (displayedMap != map)
             {
                 displayedMap = map;
@@ -292,12 +303,11 @@ namespace PressurePump.Rooms
             {
                 var player = Array.Find(players, value => value != null && value.slot == i);
                 seatNames[i].text = player?.name ?? $"Vị trí {i + 1} · Trống";
-                string leader = player?.id == state?.host ? "Chủ phòng · " : "";
-                seatMic[i].text = player == null ? "" : leader +
-                    (player.playerReady ? "Sẵn sàng" : player.voiceReady ? "Mic đã kết nối" : "Chưa bật mic");
+                bool leader = player != null && player.id == state?.host;
+                seatMic[i].text = player == null ? "" : leader ? "Chủ phòng" :
+                    player.playerReady ? "Đã sẵn sàng" : player.voiceReady ? "Mic đã kết nối" : "Chưa sẵn sàng";
                 seatMic[i].color = player?.playerReady == true ? accent : muted;
-                bool editable=state?.phase=="waiting"&&RoomFlow.SupportsBots(state.map)&&RoomFlow.IsHost&&
-                    (player==null||player.bot);
+                bool editable = RoomScreens.CanEditBots(state) && (player == null || player.bot);
                 botButtons[i].gameObject.SetActive(editable);
                 botButtons[i].interactable=editable&&!busy;
                 Caption(botButtons[i],player?.bot==true?"Gỡ bot":"Thêm bot");
@@ -316,10 +326,15 @@ namespace PressurePump.Rooms
             chatNote.text = waiting ? "Tin nhắn chỉ hiện trong phòng chờ." : "Chat sẽ mở khi vào phòng chờ.";
             message.interactable = waiting && !busy;
             send.interactable = waiting && !busy;
-            if (panel == Panel.Search && !string.IsNullOrEmpty(error)) searchNote.text = error;
+            if (panel == Panel.Search)
+                searchNote.text = string.IsNullOrEmpty(error)
+                    ? "Nhập URL/IP máy chủ và mã 6 số mà chủ phòng gửi."
+                    : error;
             reset.gameObject.SetActive(state?.phase == "result" && host);
             reset.interactable = !busy;
-            hostRoom.gameObject.SetActive(state == null);
+            soloRoom.gameObject.SetActive(state == null);
+            soloRoom.interactable = !busy;
+            hostRoom.gameObject.SetActive(state == null || (privateRoom && waiting));
             hostRoom.interactable = !busy;
             testRoom.gameObject.SetActive(PressurePump.Auth.AuthSession.IsAdmin && state?.test != true);
             testRoom.interactable = !busy;
@@ -330,9 +345,9 @@ namespace PressurePump.Rooms
                 state == null ? (busy ? "Đang tạo phòng…" : "Tạo phòng hoặc nhập mã để tham gia.") :
                 state.phase == "result" ? "Chờ chủ phòng mở lượt mới." :
                 state.phase == "playing" ? "Đang chuyển vào màn chơi…" :
-                $"Đã sẵn sàng {players.Count(player => player?.playerReady == true)}/{players.Length}. " +
-                (players.Length == 1 ? "Bạn có thể bấm Sẵn sàng để chơi ngay." :
-                    "Trận tự bắt đầu khi cả phòng sẵn sàng.");
+                privateRoom ? "Phòng riêng. Bạn có thể thêm bot rồi bấm Bắt đầu." :
+                host ? (RoomScreens.GuestsReady(state) ? "Bấm Bắt đầu để vào trận." : "Đang chờ thành viên sẵn sàng.") :
+                "Bấm Sẵn sàng rồi chờ chủ phòng bắt đầu.";
             RefreshMessages(waiting ? state.chat : Array.Empty<RoomMessage>());
         }
 
@@ -362,10 +377,13 @@ namespace PressurePump.Rooms
                 ? (state?.phase == "waiting" && !voice.Consent ? "Mic tự bật khi vào trận." : voice.Status)
                 : "Chưa cấu hình thoại Vivox.";
             bool waiting = state?.phase == "waiting";
-            var local = state == null ? null : Array.Find(state.players, player => player != null && player.id == RoomFlow.Me);
-            readyButton.gameObject.SetActive(waiting);
-            Caption(readyButton, local?.playerReady == true ? "Bỏ sẵn sàng" : "Sẵn sàng");
-            readyButton.interactable = !busy && waiting && local != null;
+            var local = Array.Find(state?.players ?? Array.Empty<RoomMember>(),
+                player => player != null && !player.bot && player.id == RoomFlow.Me);
+            bool host = local != null && state?.host == local.id;
+            readyButton.gameObject.SetActive(waiting && local != null);
+            Caption(readyButton, host ? "Bắt đầu" : local?.playerReady == true ? "Đã sẵn sàng" : "Sẵn sàng");
+            readyButton.interactable = !busy && waiting && local != null &&
+                (!host || RoomScreens.GuestsReady(state));
         }
 
         private void RefreshMessages(RoomMessage[] messages)
